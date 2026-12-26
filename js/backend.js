@@ -134,13 +134,13 @@
   }
   const img7 = (u) => (/^https:\/\//i.test(u || '') ? u : /^img\/[\w\/.-]+$/.test(u || '') ? LAUNCHER + u : '');
   async function postsDelLauncher(sb) {
-    try {
-      const { data } = await sb.from('app_state').select('blog:state->c->blog').eq('id', 'global').maybeSingle();
+    {
+      const { data, error } = await sb.from('app_state').select('blog:state->c->blog').eq('id', 'global').maybeSingle(); if (error) throw error;
       const quiero = SITE === 'er' ? ['all', 'eternal'] : ['all', 'eternal', 'wargames', 'soulreapers', 'pathwatch', 'arequipa'];
       return ((data && data.blog) || []).filter((p) => p && p._id && p.title && !p.draft && !p.hidden && quiero.includes(p.com || 'all')).map((p) => ({
         id: 'lz-' + p._id, tipo: 'post', estado: 'publicado', titulo: p.title, resumen: p.excerpt || '', categoria: p.tag || 'Noticias', imagen: img7(p.cover), fecha: String(p.date || '').slice(0, 10), destacado: false, marca: p.com === 'pathwatch' ? 'pathwatch' : 'wargames', deLauncher: true,
         cuerpo: textoDe(p.html) + (p.video && /^[\w-]{11}$/.test(p.video) ? '\n\n[Ver el video en YouTube](https://www.youtube.com/watch?v=' + p.video + ')' : '') }));
-    } catch (e) { return []; }
+    }
   }
 
   /* Lo que se publica en las otras webs: noticias y fechas del launcher (app_state) y de la web hermana (contenido). */
@@ -148,8 +148,8 @@
     const otro = SITE === 'er' ? 'wg' : 'er', nomOtro = otro === 'er' ? 'Eternal Reapers' : 'Comunidad Wargames';
     const [posts, est, web] = await Promise.all([
       postsDelLauncher(sb),
-      sb.from('app_state').select('sch:state->c->schedule,ag:state->>activeGuild,ce:state->customEvents,ee:state->g->eternal->customEvents,ea:state->g->arequipa->customEvents').eq('id', 'global').maybeSingle().then((r) => r.data || {}, () => ({})),
-      sb.from('contenido').select('*').eq('sitio', otro).eq('estado', 'publicado').in('tipo', ['post', 'evento']).then((r) => r.data || [], () => [])
+      sb.from('app_state').select('sch:state->c->schedule,ag:state->>activeGuild,ce:state->customEvents,ee:state->g->eternal->customEvents,ea:state->g->arequipa->customEvents').eq('id', 'global').maybeSingle().then((r) => { if (r.error) throw r.error; return r.data || {}; }),
+      sb.from('contenido').select('*').eq('sitio', otro).eq('estado', 'publicado').in('tipo', ['post', 'evento']).then((r) => { if (r.error) throw r.error; return r.data || []; })
     ]);
     const out = posts.concat(web.map((r) => Object.assign({}, r.datos || {}, { tipo: r.tipo, estado: r.estado, id: r.id })).map((i) => Object.assign(i, { id: otro + '-' + i.id, deLauncher: true, origen: nomOtro, destacado: false })));
     const P2 = (n) => String(n).padStart(2, '0');
@@ -206,12 +206,12 @@
       canDiscord: true,
       async signInDiscord() { const back = location.origin + location.pathname; const { error } = await sb.auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: back, scopes: 'identify email' } }); if (error) throw error; },
       watchItems(f, err) {
-        let fuera = [];
-        const load = async () => { const { data, error } = await sb.from('contenido').select('*').eq('sitio', SITE); if (error) { err && err(error); return; } const propios = data.map(row2item); f(propios.concat(fuera)); try { fuera = await compartidos(sb); f(propios.concat(fuera)); } catch (e) { /* sin conexión con las otras webs: se queda lo propio */ } };
+        let fuera = [], otra = 0, fallos = 0;
+        const load = async () => { const { data, error } = await sb.from('contenido').select('*').eq('sitio', SITE); if (error) { err && err(error); return; } const propios = data.map(row2item); f(propios.concat(fuera)); try { fuera = await compartidos(sb); fallos = 0; f(propios.concat(fuera)); } catch (e) { /* se conserva lo último que se leyó y se reintenta enseguida */ clearTimeout(otra); if (fallos++ < 8) otra = setTimeout(load, 3000 * fallos); } };
         load(); const reloj = setInterval(() => { if (!document.hidden) load(); }, 120000);
         const ch = sb.channel('contenido-cambios').on('postgres_changes', { event: '*', schema: 'public', table: 'contenido' }, load).subscribe();
         const off = authS.add(load);
-        return () => { clearInterval(reloj); sb.removeChannel(ch); off(); };
+        return () => { clearInterval(reloj); clearTimeout(otra); sb.removeChannel(ch); off(); };
       },
       watchSite(f) {
         const load = async () => { const { data } = await sb.from('ajustes').select('datos').eq('sitio', SITE).eq('clave', 'sitio').maybeSingle(); f((data && data.datos) || {}); };
