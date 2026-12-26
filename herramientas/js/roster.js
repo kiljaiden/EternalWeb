@@ -44,13 +44,14 @@
     const ranks = []; L.forEach((x) => { if (!ranks.find((r) => r.ri === x.ri)) ranks.push({ ri: x.ri, r: x.r, n: 0 }); }); L.forEach((x) => { ranks.find((r) => r.ri === x.ri).n++; }); ranks.sort((a, b) => a.ri - b.ri);
     const comp = {}; L.forEach((x) => { const c = claseOf(x); comp[c.k] = comp[c.k] || Object.assign({ cnt: 0 }, c); comp[c.k].cnt++; });
     const clases = Object.values(comp).sort((a, b) => b.cnt - a.cnt);
+    const cgs = L.filter((x) => x.gs > 0); const gsm = cgs.length ? Math.round(cgs.reduce((a, x) => a + x.gs, 0) / cgs.length) : 0;
     const n80 = L.filter((x) => x.l >= 80).length, onl = L.filter((x) => x.o).length;
     const rzc = {}; let conRz = 0; L.forEach((x) => { const r = raceOf(x); if (r) { conRz++; rzc[r.k] = rzc[r.k] || Object.assign({ cnt: 0 }, r); rzc[r.k].cnt++; } });
     const razas = Object.values(rzc).sort((a, b) => b.cnt - a.cnt);
     const rkCols = ['#E8C15A', '#C81E2B', '#38BDF8', '#22C55E', '#A78BFA', '#F59E0B', '#89929B', '#64748B', '#475569', '#334155'];
 
     el.innerHTML = `<div class="wr">
-      <div class="wr-stats"><div><b>${L.length}</b><span>Miembros</span></div><div><b>${n80}</b><span>Nivel 80</span></div><div><b>${clases.length}</b><span>Clases</span></div><div><b>${ranks.length}</b><span>Rangos</span></div><div><b>${onl}</b><span>En línea al sincronizar</span></div>${o.ts ? `<div><b class="wr-sm">${esc(fecha(o.ts))}</b><span>Sincronizado</span></div>` : ''}</div>
+      <div class="wr-stats"><div><b>${L.length}</b><span>Miembros</span></div><div><b>${n80}</b><span>Nivel 80</span></div><div><b>${clases.length}</b><span>Clases</span></div><div><b>${ranks.length}</b><span>Rangos</span></div>${gsm ? `<div title="Media de los ${cgs.length} miembros con GearScore conocido"><b>${gsm}</b><span>GS medio (${cgs.length})</span></div>` : ''}<div><b>${onl}</b><span>En línea al sincronizar</span></div>${o.ts ? `<div><b class="wr-sm">${esc(fecha(o.ts))}</b><span>Sincronizado</span></div>` : ''}</div>
       <h4 class="wr-h">Composición por clase</h4>
       <div class="wr-classes">${clases.map((c) => `<button class="wr-cl" data-wcl="${esc(c.k)}" style="--cc:${c.col}" aria-pressed="false">${classIcon(c)}<span class="wr-cn">${esc(c.n)}</span><b>${c.cnt}</b><small>${Math.round(c.cnt / L.length * 100)}%</small><i class="wr-bar" style="width:${Math.max(6, c.cnt / clases[0].cnt * 100)}%"></i></button>`).join('')}</div>
       ${razas.length ? `<h4 class="wr-h">Razas <small>${conRz} de ${L.length} con raza conocida</small></h4>
@@ -60,7 +61,7 @@
       <div class="wr-rkleg">${ranks.map((r, i) => `<button data-wrk="${r.ri}" aria-pressed="false"><span style="background:${rkCols[i % rkCols.length]}"></span>${esc(r.r)} <b>${r.n}</b></button>`).join('')}</div>
       <div class="wr-tools">
         <input type="search" class="wr-q" placeholder="Buscar por nombre, clase o rango" aria-label="Buscar en el roster">
-        <select class="wr-sort" aria-label="Ordenar"><option value="rango">Ordenar por rango</option><option value="nombre">Por nombre</option><option value="nivel">Por nivel</option><option value="clase">Por clase</option></select>
+        <select class="wr-sort" aria-label="Ordenar"><option value="rango">Ordenar por rango</option><option value="nombre">Por nombre</option><option value="nivel">Por nivel</option><option value="clase">Por clase</option>${gsm ? '<option value="gs">Por GearScore</option>' : ''}</select>
         <label class="wr-tg"><input type="checkbox" class="wr-lv"> Solo nivel 80</label>
         <label class="wr-tg"><input type="checkbox" class="wr-on"> En línea</label>
         <button class="wr-clear" type="button">Quitar filtros</button>
@@ -74,14 +75,14 @@
     function filtered() {
       const q = norm(st.q);
       let f = L.filter((x) => (!st.cl || claseOf(x).k === st.cl) && (!st.rz || x.rf === st.rz) && (st.rk === '' || x.ri === +st.rk) && (!st.lv || x.l >= 80) && (!st.on || x.o) && (!q || norm(`${x.n} ${x.c} ${x.r} ${(raceOf(x) || {}).n || ''}`).includes(q)));
-      const by = { rango: (a, b) => a.ri - b.ri || b.l - a.l || a.n.localeCompare(b.n), nombre: (a, b) => a.n.localeCompare(b.n), nivel: (a, b) => b.l - a.l || a.n.localeCompare(b.n), clase: (a, b) => claseOf(a).n.localeCompare(claseOf(b).n) || a.n.localeCompare(b.n) }[st.sort];
+      const by = { rango: (a, b) => a.ri - b.ri || b.l - a.l || a.n.localeCompare(b.n), nombre: (a, b) => a.n.localeCompare(b.n), nivel: (a, b) => b.l - a.l || a.n.localeCompare(b.n), clase: (a, b) => claseOf(a).n.localeCompare(claseOf(b).n) || a.n.localeCompare(b.n), gs: (a, b) => (b.gs || 0) - (a.gs || 0) || a.n.localeCompare(b.n) }[st.sort];
       return f.sort(by);
     }
     function draw() {
       const f = filtered(); const pages = Math.max(1, Math.ceil(f.length / st.per)); st.page = Math.min(st.page, pages - 1);
       const slice = f.slice(st.page * st.per, st.page * st.per + st.per);
       $('.wr-count').textContent = f.length === L.length ? `${L.length} miembros` : `${f.length} de ${L.length} miembros`;
-      $('.wr-list').innerHTML = slice.length ? slice.map((x) => { const c = claseOf(x); const r = raceOf(x); return `<div class="wr-m" style="--cc:${c.col}">${classIcon(c, true)}<span class="wr-nm"><b>${esc(x.n)}</b><small>${raceIcon(r)}${esc(r ? r.n + ' · ' + c.n : c.n)}</small></span><span class="wr-lvl">${x.l}</span><span class="wr-rk">${esc(x.r)}</span>${x.o ? '<span class="wr-dot" title="En línea al sincronizar"></span>' : '<span></span>'}</div>`; }).join('') : '<div class="wr-empty">Nadie coincide con esos filtros.</div>';
+      $('.wr-list').innerHTML = slice.length ? slice.map((x) => { const c = claseOf(x); const r = raceOf(x); return `<div class="wr-m" style="--cc:${c.col}">${classIcon(c, true)}<span class="wr-nm"><b>${esc(x.n)}</b><small>${raceIcon(r)}${esc(r ? r.n + ' · ' + c.n : c.n)}${x.gs > 0 ? ` · <b class="wr-gs">GS ${+x.gs}</b>` : ''}</small></span><span class="wr-lvl">${x.l}</span><span class="wr-rk">${esc(x.r)}</span>${x.o ? '<span class="wr-dot" title="En línea al sincronizar"></span>' : '<span></span>'}</div>`; }).join('') : '<div class="wr-empty">Nadie coincide con esos filtros.</div>';
       $('.wr-pg').textContent = `Página ${st.page + 1} de ${pages}`;
       $('.wr-prev').disabled = st.page === 0; $('.wr-next').disabled = st.page >= pages - 1;
       el.querySelectorAll('[data-wcl]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wcl === st.cl)));

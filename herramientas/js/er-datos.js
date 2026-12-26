@@ -1,9 +1,8 @@
-/* Herramientas de Eternal Reapers con datos reales:
+/* Launcher y Herramientas de Eternal Reapers con datos reales:
    - El roster sale de la hermandad (WG Sync o el roster guardado en la web), no de ejemplos.
    - Se quitan los datos de ejemplo que traía el launcher viejo (EC, asistencia, botín, banco, SoftReserve…).
    - El Banco de Hermandad muestra lo que hay en el banco del juego, subido por WG Sync. */
 (function () {
-  if (window.WG_MODE !== 'er-tools') return;
   const CF = { DEATHKNIGHT: 'dk', DRUID: 'druida', WARRIOR: 'war', PRIEST: 'sacer', MAGE: 'mago', SHAMAN: 'chaman', ROGUE: 'picaro', PALADIN: 'pala', WARLOCK: 'brujo', HUNTER: 'caza' };
   const RANGO = (x) => (x.ri === 0 ? 'GM' : x.ri === 1 ? 'Oficial' : String(x.r || 'Miembro'));
 
@@ -21,7 +20,7 @@
   let roster = window.ER_ROSTER || { ts: 0, list: [] };
   function aplicarRoster() {
     const real = (roster.list || []).filter((x) => (x.l || 0) >= 80).map((x) => ({
-      _id: 'm-' + x.n, n: x.n, cls: CF[x.cf] || 'war', spec: '', gs: 0, rank: RANGO(x), st: x.o ? 'on' : 'off', note: String(x.r || '')
+      _id: 'm-' + x.n, n: x.n, cls: CF[x.cf] || 'war', spec: '', gs: +x.gs || 0, rank: RANGO(x), st: x.o ? 'on' : 'off', note: String(x.r || '')
     }));
     if (!real.length) return;
     MEMBERS.splice(0, MEMBERS.length, ...real);

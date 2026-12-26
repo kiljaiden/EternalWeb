@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>window.WG_MODE='er-tools';window.WG_HUB_DEF='https://claude.ai/artifact/8Bh2MJWec3NfJHdBap81xc';</script>
+<script>window.WG_MODE='er-tools';window.WG_HUB_DEF='https://comunidad-wargames.vercel.app/';</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Eternal Reapers · Herramientas</title>
@@ -624,9 +624,9 @@ const ROLE_OF = s => (['Protección','Sangre','Feral'].includes(s)?'tank':['Sagr
 const SOCIALS = [
   {id:'x',n:'X (Twitter)',icon:'x_brand',url:'https://x.com/kiljaiden',d:'Actualizaciones rápidas y noticias del servidor.',c:'#ffffff'},
   {id:'fb',n:'Facebook',icon:'fb',url:'https://www.facebook.com/Guild.AREQUIPA',d:'Página oficial de la Comunidad Arequipa.',c:'#1877f2'},
-  {id:'yt',n:'YouTube',icon:'yt',url:'https://www.youtube.com/@wargames-TV',d:'WarGames TV: videoguías ICC, desarrollo de addons y streams.',c:'#ff0033'},
+  {id:'yt',n:'YouTube',icon:'yt',url:'https://www.youtube.com/@Comunidad-Wargames',d:'WarGames TV: videoguías ICC, desarrollo de addons y streams.',c:'#ff0033'},
   {id:'wa',n:'WhatsApp',icon:'wa',url:'https://chat.whatsapp.com/Bbkeiyz25jB4DHA0XXktv2',d:'Comunidad de WhatsApp para avisos de raid.',c:'#25d366'},
-  {id:'dc',n:'Discord',icon:'dc',url:'https://discord.gg/7HBwTztPek',d:'Servidor de voz para raids y todas las comunidades.',c:'#5865f2'},
+  {id:'dc',n:'Discord',icon:'dc',url:'https://discord.gg/wH4BbNV75D',d:'Servidor de voz para raids y todas las comunidades.',c:'#5865f2'},
   {id:'gh',n:'GitHub',icon:'gh',url:'https://github.com/kiljaiden',d:'Repositorios de código LUA, addons y web de KilJaiden.',c:'#ffffff'},
   {id:'mail',n:'Email de contacto',icon:'mail',url:'mailto:contacto@jaiden.dev',d:'Soporte, reportes y contacto profesional: contacto@jaiden.dev',c:'#f8b700'}
 ];
@@ -735,25 +735,7 @@ const GAMES = [
 ];
 
 /* ---------- Miembros (Eternal / Soul Reapers) ---------- */
-const MEMBERS = [
-  {n:'KilJaiden',cls:'dk',spec:'Profano',gs:6120,rank:'Administrador',st:'on',note:'Raideando ICC / RS'},
-  {n:'Yssera',cls:'druida',spec:'Restauración',gs:5980,rank:'Oficial',st:'on',note:'En Dalaran'},
-  {n:'Thalorien',cls:'war',spec:'Protección',gs:6050,rank:'Oficial',st:'on',note:'Main tank ICC'},
-  {n:'Merwyn',cls:'sacer',spec:'Disciplina',gs:5890,rank:'Raider',st:'afk',note:'En Dalaran (AFK)'},
-  {n:'Kaelthys',cls:'mago',spec:'Fuego',gs:5940,rank:'Raider',st:'on',note:'Farmeando Oro/Mats'},
-  {n:'Drakthul',cls:'war',spec:'Furia',gs:5870,rank:'Raider',st:'dnd',note:'Haciendo PvP / Arenas'},
-  {n:'Sylvaria',cls:'druida',spec:'Equilibrio',gs:5710,rank:'Raider',st:'on',note:'Buscando Grupo (RDF)'},
-  {n:'Grimthor',cls:'chaman',spec:'Restauración',gs:5820,rank:'Oficial',st:'on',note:'Explorando Azeroth'},
-  {n:'Faelar',cls:'picaro',spec:'Combate',gs:5760,rank:'Raider',st:'on',note:'Raideando ICC / RS'},
-  {n:'Lysandra',cls:'pala',spec:'Sagrado',gs:5930,rank:'Raider',st:'on',note:'Defendiendo Conquista'},
-  {n:'Zarkith',cls:'brujo',spec:'Aflicción',gs:5690,rank:'Raider',st:'off',note:'Desconectado'},
-  {n:'Aryanna',cls:'caza',spec:'Puntería',gs:5800,rank:'Raider',st:'off',note:'Desconectado'},
-  {n:'Vaelstrasz',cls:'dk',spec:'Sangre',gs:5910,rank:'Raider',st:'on',note:'Off-tank'},
-  {n:'Turalyon',cls:'pala',spec:'Protección',gs:5850,rank:'Iniciado',st:'off',note:'Desconectado'},
-  {n:'Nythendra',cls:'mago',spec:'Arcano',gs:5650,rank:'Iniciado',st:'afk',note:'En Dalaran (AFK)'},
-  {n:'Shandara',cls:'chaman',spec:'Elemental',gs:5720,rank:'Raider',st:'on',note:'Raideando ICC / RS'},
-  {n:'Ragnar',cls:'war',spec:'Armas',gs:5600,rank:'Iniciado',st:'off',note:'Desconectado'},
-  {n:'Illidara',cls:'picaro',spec:'Asesinato',gs:5780,rank:'Raider',st:'on',note:'Farmeando Oro/Mats'}
+const MEMBERS=[
 ];
 
 /* ---------- Pathwatch: muro social ---------- */
@@ -761,23 +743,8 @@ const FJ_CLASSCOL = {'Death Knight':'#C41E3A','Demon Hunter':'#A330C9','Druid':'
 const FJ_GRAD = ['linear-gradient(135deg,#1e3a8a,#7c3aed 50%,#f59e0b)','linear-gradient(135deg,#991b1b,#dc2626 50%,#f97316)','linear-gradient(135deg,#0c4a6e,#0284c7 50%,#67e8f9)','linear-gradient(135deg,#14532d,#16a34a 50%,#84cc16)','linear-gradient(135deg,#312e81,#6366f1 50%,#a855f7)','linear-gradient(135deg,#78350f,#d97706 50%,#fbbf24)','linear-gradient(135deg,#0f172a,#1e293b 50%,#475569)','linear-gradient(135deg,#831843,#be185d 50%,#ec4899)','linear-gradient(135deg,#064e3b,#059669 50%,#10b981)','linear-gradient(135deg,#450a0a,#7f1d1d 50%,#b91c1c)','linear-gradient(135deg,#1e1b4b,#4338ca 50%,#818cf8)','linear-gradient(135deg,#422006,#92400e 50%,#f59e0b)','linear-gradient(135deg,#3b0764,#7e22ce 50%,#c084fc)','linear-gradient(135deg,#7c2d12,#c2410c 50%,#fb923c)','linear-gradient(135deg,#082f49,#0369a1 50%,#38bdf8)'];
 const FJ_CATS = [['all','⚔️ Todo'],['raids','🐉 Raids'],['mythic','💀 M+'],['pvp','🏆 PvP'],['guides','📜 Guías'],['transmog','👘 Transmog'],['lore','📖 Lore'],['professions','⚒️ Profesiones'],['screenshots','📸 Capturas'],['memes','😂 Memes']];
 const FJ_EMO = {raids:'🐉',mythic:'💀',pvp:'🏆',guides:'📜',transmog:'👘',lore:'📖',professions:'⚒️',screenshots:'📸',memes:'😂'};
-const FJ_POSTS = [
-  {id:1,title:'¡Primer kill de Fyrakk Mythic! 🔥',desc:'Después de 3 semanas de wipes, finalmente conseguimos matar a Fyrakk en Mítico. La última fase fue una locura total, con 4 jugadores vivos y 2% de HP. ¡Gracias equipo!',category:'raids',author:'Thalorien',authorClass:'Death Knight',authorRole:'Tank · Líder',likes:3847,comments:256,tags:['#Fyrakk','#Mythic','#Pathwatch'],height:240,gradient:1,rarity:'legendary',isVideo:true},
-  {id:2,title:'Guía completa: Rotación DK Sangre',desc:'Rotación óptima para DK Sangre en la tier actual. Talentos, estadísticas prioritarias y consejos para M+ y raids. El cambio clave está en el uso de Dancing Rune Weapon.',category:'guides',author:'Vaelstrasz',authorClass:'Death Knight',authorRole:'DPS · Officer',likes:5621,comments:489,tags:['#DeathKnight','#Guía','#Sangre'],height:200,gradient:9,rarity:'epic'},
-  {id:3,title:'Transmog: Caballero de las Sombras 🖤',desc:'Mi set favorito de la temporada. Combina piezas de la raid anterior con el look de los San\'layn. 200 horas farmeando.',category:'transmog',author:'Lysandra',authorClass:'Paladin',authorRole:'Healer · Member',likes:8234,comments:334,tags:['#Transmog','#Fashion'],height:280,gradient:6,rarity:'epic'},
-  {id:4,title:'Key +25 Underrot en 22 minutos',desc:'Nuevo récord personal con el grupo de los martes. Pulls agresivos y ni un solo wipe. La ruta está en el post.',category:'mythic',author:'Kael\'thas',authorClass:'Mage',authorRole:'DPS · Raider',likes:2291,comments:201,tags:['#MythicPlus','#Route'],height:180,gradient:2,rarity:'rare',isVideo:true},
-  {id:5,title:'La historia de Arthas: de la luz a la perdición',desc:'Análisis del viaje de Arthas Menethil, desde príncipe de Lordaeron hasta Rey Exánime. ¿Fue destino o elección?',category:'lore',author:'Merwyn',authorClass:'Priest',authorRole:'Healer · Lore Master',likes:4521,comments:334,tags:['#Lore','#Arthas','#LichKing'],height:260,gradient:4,rarity:'epic'},
-  {id:6,title:'Arena 3v3: ¡2400 de rating! 🏆',desc:'Warrior/Hunter/Priest finalmente alcanzó 2400. La composición es brutal en el meta actual. Comparto la estrategia.',category:'pvp',author:'Drak\'thul',authorClass:'Warrior',authorRole:'DPS · PVPer',likes:3789,comments:445,tags:['#Arena','#3v3'],height:220,gradient:14,rarity:'rare'},
-  {id:7,title:'Mi rincón cozy en Valdrakken 🏰',desc:'Decoré mi casa con tema de dragones. Las vistas desde el balcón al atardecer son increíbles.',category:'screenshots',author:'Sylvaria',authorClass:'Druid',authorRole:'Healer · Member',likes:7234,comments:389,tags:['#Housing','#Cozy'],height:200,gradient:3,rarity:'rare'},
-  {id:8,title:'Cuando el tank tira el pull antes del buff 💀',desc:'POV: eres el healer y ves al tank corriendo hacia 8 mobs sin esperar al bloodlust. Etiqueta a ese amigo.',category:'memes',author:'Grimthor',authorClass:'Shaman',authorRole:'Healer · Officer',likes:12456,comments:890,tags:['#Meme','#Tank'],height:190,gradient:7,rarity:'epic'},
-  {id:9,title:'Inscripción: de 1 a 100 en 2 días',desc:'Guía exprés: materiales más rentables, recetas que sí valen la pena y cómo hacer oro desde el día 1.',category:'professions',author:'Faelar',authorClass:'Rogue',authorRole:'DPS · Crafter',likes:2567,comments:234,tags:['#Profesión','#Oro'],height:230,gradient:11,rarity:'rare'},
-  {id:10,title:'Atardecer en las Cumbres Tormentosas',desc:'Los colores del cielo mezclados con la nieve y los dragones volando… pura magia.',category:'screenshots',author:'Eirana',authorClass:'Evoker',authorRole:'DPS · Member',likes:5456,comments:178,tags:['#Screenshot','#Belleza'],height:270,gradient:12,rarity:'epic'},
-  {id:11,title:'Set Holy Paladin: La Luz Eterna',desc:'Transmog inspirado en los Naaru. Tonos dorados y blancos con detalles en cristal. 85 horas de farmeo.',category:'transmog',author:'Turalyon',authorClass:'Paladin',authorRole:'Healer · Officer',likes:6543,comments:423,tags:['#Paladin','#Naaru'],height:240,gradient:5,rarity:'legendary'},
-  {id:12,title:'Cuando el loot te sonríe: ¡trinket legendario!',desc:'Después de 6 meses farmeando la raid, finalmente cayó. Momentos que justifican 15 años de WoW.',category:'memes',author:'Ragnaros',authorClass:'Warrior',authorRole:'DPS · Member',likes:15678,comments:901,tags:['#Loot','#Suerte'],height:190,gradient:13,rarity:'legendary'},
-  {id:13,title:'Review: Evoker Devastación tras el parche',desc:'Análisis de los cambios, nueva rotación y comparativa con otras clases. ¿Vale la pena el reroll?',category:'guides',author:'Alexstrasza',authorClass:'Evoker',authorRole:'DPS · Officer',likes:4890,comments:678,tags:['#Evoker','#DPS'],height:230,gradient:10,rarity:'rare'},
-  {id:14,title:'Dalaran de noche ✨',desc:'Las luces mágicas, la ciudad flotante, los magos practicando… mi lugar favorito entre raids.',category:'screenshots',author:'Nythendra',authorClass:'Mage',authorRole:'DPS · Member',likes:9012,comments:567,tags:['#Dalaran','#Noche'],height:250,gradient:0,rarity:'epic',isVideo:true}
-];
-const FJ_MEMBERS = [['Thalorien','Death Knight',80,1],['Vaelstrasz','Death Knight',80,1],['Lysandra','Paladin',80,1],['Kael\'thas','Mage',80,1],['Merwyn','Priest',80,1],['Drak\'thul','Warrior',80,1],['Sylvaria','Druid',80,1],['Grimthor','Shaman',80,1],['Faelar','Rogue',79,1],['Eirana','Evoker',80,0],['Zar\'kith','Warlock',80,0],['Nythendra','Mage',80,1]];
+const FJ_POSTS = [];
+const FJ_MEMBERS = [];
 
 /* ---------- Normativa unificada ---------- */
 const RULES = [
@@ -1210,60 +1177,18 @@ const DB = {
 };
 function addDays(n){ const d=new Date(); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
 function defaultState(){
-  const dkp={}; MEMBERS.forEach((m,i)=>{ const life=180+((i*37)%160); const spent=(i*23)%120; dkp[m.n]={cur:life-spent,spent,life}; });
   return {
     v:7, user:null, editMode:true, likes:[], follows:[], fjPosts:[],
-    news:[
-      {id:uid(),tag:'Web Dev',title:'Migración del launcher: de Firebase a Supabase',content:'Estamos migrando la infraestructura de todas nuestras páginas (Eternal Reapers, Soul Reapers y WarGames) de <strong>Firebase a Supabase</strong> para optimizar base de datos, autenticación y tiempo real. Este launcher unificado es el primer paso.',author:'KilJaiden',date:addDays(-1),pin:true},
-      {id:uid(),tag:'Raid',title:'ICC 25H Core 1: Sindragosa en farm',content:'Excelente semana: Sindragosa cayó al primer intento y el Rey Exánime quedó al 4%. El jueves Core 2 sale con la misma estrategia de posicionamiento. Revisen la videoguía #12.',author:'Thalorien',date:addDays(-2)},
-      {id:uid(),tag:'LUA 3.3.5a',title:'YssLootBoss v2.0 ya es obligatorio',content:'Reemplaza definitivamente a Kheto Raid Tools. Descárgalo en el Repositorio de Addons; sin él no podrás registrar SoftReserve ni recibir EC automáticos.',author:'Yssera',date:addDays(-4)},
-      {id:uid(),tag:'Banco',title:'Frascos para la progresión heroica',content:'El banco tiene 120 Frascos de Sabiduría Infinita y 80 de Fuerza de Escarcha. Solicítalos desde el módulo Banco de Hermandad con el motivo de la raid.',author:'Grimthor',date:addDays(-6)}
-    ],
-    customEvents:[{id:uid(),date:addDays(3),name:'Halion 25H · Progreso',time:'21:00'},{id:uid(),date:addDays(9),name:'Aniversario Eternal Reapers',time:'20:00'},{id:uid(),date:addDays(15),name:'Torneo LAN Cerro Colorado',time:'15:00'}],
-    applications:[{id:uid(),user:'Eldrin',char:'Eldrin',cls:'caza',spec:'Puntería',gs:5620,status:'pend',date:addDays(-1)},{id:uid(),user:'Morgana',char:'Morgana',cls:'sacer',spec:'Sagrado',gs:5710,status:'pend',date:addDays(-2)}],
-    attendance:[
-      {id:uid(),date:addDays(-1),raid:'ICC 25H',officer:'Thalorien',present:MEMBERS.filter((m,i)=>i%5!==3).map(m=>m.n)},
-      {id:uid(),date:addDays(-3),raid:'Sagrario Rubí 25N',officer:'Yssera',present:MEMBERS.filter((m,i)=>i%4!==1).map(m=>m.n)},
-      {id:uid(),date:addDays(-5),raid:'ICC 25H',officer:'KilJaiden',present:MEMBERS.filter((m,i)=>i%6!==2).map(m=>m.n)}
-    ],
-    loot:[
-      {id:uid(),date:addDays(-1),winner:'Drakthul',item:50363,cost:'85 EC',officer:'Thalorien'},
-      {id:uid(),date:addDays(-1),winner:'Faelar',item:50618,cost:'Dados 97',officer:'Thalorien'},
-      {id:uid(),date:addDays(-3),winner:'Kaelthys',item:50365,cost:'60 EC',officer:'Yssera'},
-      {id:uid(),date:addDays(-5),winner:'Thalorien',item:50642,cost:'120 EC',officer:'KilJaiden'}
-    ],
-    bank:[
-      {id:uid(),user:'Merwyn',type:'Frasco',detail:'Frasco de Sabiduría Infinita',qty:4,reason:'ICC 25H',status:'ok',date:addDays(-2)},
-      {id:uid(),user:'Faelar',type:'Poción',detail:'Poción de velocidad',qty:10,reason:'Progreso LK',status:'ok',date:addDays(-3)},
-      {id:uid(),user:'Sylvaria',type:'Gema',detail:'Diamante de llama celeste',qty:1,reason:'Meta nueva',status:'pend',date:addDays(-1)}
-    ],
-    dkp, dkpLogs:[{id:uid(),date:addDays(-1),officer:'Thalorien',action:'Asistencia',target:'Raid completa',amount:'+10',reason:'Puntualidad ICC 25H'},{id:uid(),date:addDays(-3),officer:'KilJaiden',action:'Decay',target:'Todos',amount:'-10%',reason:'Decay semanal'}],
-    auction:null,
-    sr:[
-      {id:'sr1',name:'ICC 25H · Core 1',max:2,lock:Date.now()+1000*60*60*30,locked:false,reserves:[{user:'Thalorien',char:'Thalorien',item:50642},{user:'Drakthul',char:'Drakthul',item:50363},{user:'Ragnar',char:'Ragnar',item:50363},{user:'Kaelthys',char:'Kaelthys',item:50365}]},
-      {id:'sr2',name:'Sagrario Rubí 25N',max:1,lock:Date.now()+1000*60*60*54,locked:false,reserves:[{user:'Faelar',char:'Faelar',item:54569}]}
-    ],
-    council:null,
-    market:[
-      {id:uid(),cat:'Addons & UI',title:'Pack UI Eternal (ElvUI 3.3.5a)',desc:'Perfil completo de ElvUI con barras, marcos de banda y WeakAuras de la guild.',dkp:0,gold:0,stock:99,seller:'KilJaiden',emo:'🧩',hl:true},
-      {id:uid(),cat:'Macros Core',title:'Macros de Tanque ICC',desc:'Set de macros para taunt, marcas y cooldowns defensivos.',dkp:5,gold:0,stock:99,seller:'Thalorien',emo:'⌨️'},
-      {id:uid(),cat:'Mercado General',title:'Frasco de Fuerza de Escarcha x10',desc:'Lote de frascos de alquimista con especialización. Entrega en buzón.',dkp:0,gold:450,stock:6,seller:'Grimthor',emo:'🧪'},
-      {id:uid(),cat:'Servicios & Boosts',title:'Encantamiento de arma: Berserker',desc:'Pon los materiales o págalos aquí. Encantador nivel 450.',dkp:10,gold:200,stock:20,seller:'Yssera',emo:'✨',hl:true},
-      {id:uid(),cat:'Venta de Oro',title:'Cambio 1.000 oro → 25 EC',desc:'Intercambio de divisas regulado por oficiales.',dkp:25,gold:0,stock:5,seller:'Banco',emo:'🪙'},
-      {id:uid(),cat:'Mercado General',title:'Saronita x200',desc:'Minado fresco en Corona de Hielo.',dkp:0,gold:600,stock:3,seller:'Faelar',emo:'⛏️'},
-      {id:uid(),cat:'Servicios & Boosts',title:'Gemas cortadas a pedido',desc:'Joyero con todos los diseños épicos.',dkp:0,gold:80,stock:40,seller:'Lysandra',emo:'💎'},
-      {id:uid(),cat:'Venta de EC',title:'25 EC → 900 oro',desc:'Vende tus EC sobrantes al banco de la guild.',dkp:0,gold:900,stock:4,seller:'Banco',emo:'📜'}
-    ],
-    feed:['<b>Faelar</b> compró Saronita x200','<b>Yssera</b> publicó Encantamiento: Berserker','<b>Thalorien</b> registró asistencia ICC 25H'],
+    news:[], customEvents:[], applications:[], attendance:[], loot:[], bank:[], dkp:{}, dkpLogs:[], auction:null, sr:[], council:null, market:[], feed:[],
     rooms:[
       {id:'r1',name:'Radio Eternal Reapers',official:true,pl:[{t:'Invincible',a:'Banda sonora · ICC',y:'https://www.youtube.com/results?search_query=wow+invincible+music'},{t:'Wrath of the Lich King Main Title',a:'Blizzard',y:'https://www.youtube.com/results?search_query=wrath+of+the+lich+king+main+title'},{t:'Dalaran Theme',a:'Blizzard',y:'https://www.youtube.com/results?search_query=dalaran+music+wow'}]},
       {id:'r2',name:'Taberna de Dalaran',official:true,pl:[{t:'Tavern Song',a:'Bardo de la guild',y:'https://www.youtube.com/results?search_query=wow+tavern+music'}]},
       {id:'r3',name:'Sala de Wipes 💀',official:false,pl:[{t:'Lament of the Highborne',a:'Sylvanas',y:'https://www.youtube.com/results?search_query=lament+of+the+highborne'}]}
     ],
-    chat:{r1:[{n:'Yssera',m:'Subiendo el volumen para el pull de LK 🔊',t:'21:02'},{n:'Faelar',m:'¿Alguien tiene el link del pack de WA?',t:'21:03'},{n:'KilJaiden',m:'En WarGames → WeakAuras 👍',t:'21:04'}],r2:[],r3:[]},
+    chat:{r1:[],r2:[],r3:[]},
     comp:Array(25).fill(null),
-    notifs:[{t:'Tu postulación al Core fue recibida',d:'Hace 1 h'},{t:'Nueva subasta EC programada para el jueves',d:'Hace 3 h'},{t:'Eternal Reapers Core v3.3.5a disponible',d:'Ayer'}],
-    fjProfile:{name:'Thalorien',cls:'Death Knight',title:'Maestro de la Plaga · Líder de Hermandad'}
+    notifs:[],
+    fjProfile:{name:'',cls:'',title:''}
   };
 }
 let S = DB.load();
@@ -1609,7 +1534,7 @@ VIEWS.clients = el => {
 };
 VIEWS.devVideos = el => {
   const vids=[{t:'Lógica LUA: optimización de memoria en WoW',a:'Jaiden',d:'15:45',img:'img/wg/hero-hub.webp'},{t:'Tutorial: de Firebase a Supabase paso a paso',a:'Jaiden',d:'22:10',img:'img/wg/hero-about.webp'},{t:'Posicionamiento: Rey Exánime 25H',a:'Soul Reapers',d:'14:20',img:'img/wg/raid-icc25h.webp'},{t:'Guía de WeakAuras defensivos (SR)',a:'Jaiden',d:'08:15',img:'img/wg/raid-sr25n.webp'}];
-  el.innerHTML = `<div class="grid g3">${vids.map((v,i)=>videoCard({...v,n:'',yt:YT_ID},i)).join('')}</div><p class="muted small" style="margin-top:16px">Más contenido en <a href="https://www.youtube.com/@wargames-TV" target="_blank" rel="noopener">youtube.com/@wargames-TV</a></p>`;
+  el.innerHTML = `<div class="grid g3">${vids.map((v,i)=>videoCard({...v,n:'',yt:YT_ID},i)).join('')}</div><p class="muted small" style="margin-top:16px">Más contenido en <a href="https://www.youtube.com/@Comunidad-Wargames" target="_blank" rel="noopener">youtube.com/@Comunidad-Wargames</a></p>`;
   bindVideos(el, vids.map(v=>({...v,yt:YT_ID})));
 };
 function videoCard(v,i){ return `<div class="vcard fade-in" style="animation-delay:${i*.05}s" data-vid="${i}"><div class="vthumb" style="background-image:url(${v.img})">${v.n?`<span class="n">${v.n}</span>`:''}<div class="pb">${ic('play','fill')}</div><span class="dur">${v.d||v.dur}</span></div><div class="vinfo"><b>${esc(v.t)}</b><small>${esc(v.a||'Aniversario UltimoWoW')}</small></div></div>`; }
@@ -1665,7 +1590,7 @@ VIEWS.events = el => {
   el.onclick=e=>{ const b=e.target.closest('[data-ev]'); if(!b||needLogin()) return; const l=S.eventSign[b.dataset.ev]||=[]; const i=l.indexOf(S.user.name); i<0?l.push(S.user.name):l.splice(i,1); save(); toast(i<0?'🎉 ¡Inscrito!':'Inscripción cancelada'); VIEWS.events(el); };
 };
 VIEWS.videoguides = el => {
-  el.innerHTML = `<div class="card" style="margin-bottom:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div style="flex:1"><span class="tag">Aniversario UltimoWoW</span><h3>Ciudadela de la Corona de Hielo · 12 jefes</h3><p class="small">Grabado por Soul Reapers en 25 heroico. Haz clic en un jefe para ver la guía.</p></div><a class="btn btn-red btn-sm" href="https://www.youtube.com/@wargames-TV" target="_blank" rel="noopener">${ic('yt')} Canal</a></div>
+  el.innerHTML = `<div class="card" style="margin-bottom:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div style="flex:1"><span class="tag">Aniversario UltimoWoW</span><h3>Ciudadela de la Corona de Hielo · 12 jefes</h3><p class="small">Grabado por Soul Reapers en 25 heroico. Haz clic en un jefe para ver la guía.</p></div><a class="btn btn-red btn-sm" href="https://www.youtube.com/@Comunidad-Wargames" target="_blank" rel="noopener">${ic('yt')} Canal</a></div>
   <div class="grid g3">${VIDEOGUIDES.map((v,i)=>videoCard({...v,img:i<4?'img/wg/raid-icc25n.webp':i<8?'img/wg/raid-icc25h.webp':'img/wg/hero-hub.webp'},i)).join('')}</div>`;
   bindVideos(el, VIDEOGUIDES);
 };
@@ -1732,7 +1657,7 @@ VIEWS.roster = el => {
 };
 
 VIEWS.guides = el => {
-  S.contribs ||= [{id:uid(),t:'Macro de interrupción con aviso',c:'/cast [@focus,exists][] Zurra\n/s ¡Interrumpido %f!',by:'Faelar',type:'Macro',date:addDays(-2)},{id:uid(),t:'Táctica Putricidio 25H',c:'Fase 3: tanques intercambian a 3 stacks de Mutated Plague. Rangos se mueven en sentido horario con el slime.',by:'Thalorien',type:'Táctica',date:addDays(-4)}];
+  S.contribs ||= [];
   el.innerHTML = `<div class="grid g3" style="margin-bottom:18px">${[['video','Videoguías ICC','soulreapers-videoguias','12 jefes en 25H'],['aura','WeakAuras','wargames-weakauras','CD Raid, Redirección y más'],['gem','Items BIS','soulreapers-bis','Por clase y rama']].map(([i,t,g,d])=>`<a class="card hov" style="text-decoration:none" data-go="${g}"><h3><span style="color:var(--accent)">${ic(i)}</span>${t}</h3><p class="small">${d}</p></a>`).join('')}</div>
   <div class="split"><div><div class="sec-title">Aportes de la guild</div><div class="grid" id="cList">${S.contribs.map(c=>`<div class="card"><span class="tag">${esc(c.type)}</span><h3>${esc(c.t)}</h3><pre class="mono small" style="white-space:pre-wrap;color:var(--text2);background:rgba(0,0,0,.35);padding:10px;border-radius:4px;margin:8px 0">${esc(c.c)}</pre><div class="small muted">${nameHTML(c.by)} · ${fmtDate(c.date)}</div></div>`).join('')}</div></div>
   <div class="card"><h3>${ic('plus')} Compartir con la guild</h3><form id="fC"><div class="field"><label>Tipo</label><select class="inp" id="cT"><option>Táctica</option><option>Macro</option><option>WeakAura</option><option>Addon</option></select></div><div class="field"><label>Título</label><input class="inp" id="cN" required></div><div class="field"><label>Contenido / string</label><textarea class="inp mono" id="cC" required></textarea></div><button class="btn btn-gold" style="width:100%">Publicar aporte</button></form></div></div>`;
@@ -2051,7 +1976,7 @@ VIEWS.templarRules = el => { el.innerHTML=`<div class="card" style="max-width:78
 /* =================== AREQUIPA =================== */
 VIEWS.aqHome = el => {
   el.innerHTML = hero({img:'img/wg/hero-aq.webp',kicker:`${ic('map')} Rebranding oficial`,title:'De AREQUIPA a Comunidad Arequipa',text:'Ahora la hermandad AREQUIPA se convierte en la Comunidad Arequipa. Nuestra meta: crear una comunidad inmensa enfocada en la diversidad del gaming, la creación de contenido y la conexión local.',
-    actions:`<a class="btn btn-blue" href="https://www.facebook.com/Guild.AREQUIPA" target="_blank" rel="noopener">${ic('fb')} Facebook</a><a class="btn btn-ghost" href="https://discord.gg/7HBwTztPek" target="_blank" rel="noopener">${ic('dc')} Discord</a>`})
+    actions:`<a class="btn btn-blue" href="https://www.facebook.com/Guild.AREQUIPA" target="_blank" rel="noopener">${ic('fb')} Facebook</a><a class="btn btn-ghost" href="https://discord.gg/wH4BbNV75D" target="_blank" rel="noopener">${ic('dc')} Discord</a>`})
   + `<div class="grid g3">${[['gamepad','Juegos activos','arequipa-juegos','Diablo IV, Rust, ARK, Raft y más'],['trophy','Eventos LAN','arequipa-eventos','Torneos presenciales en Cerro Colorado'],['map','Rutas locales','arequipa-rutas','Nuestros puntos de encuentro']].map(([i,t,g,d])=>`<a class="card hov" style="text-decoration:none" data-go="${g}"><h3><span style="color:var(--accent)">${ic(i)}</span>${t}</h3><p class="small">${d}</p></a>`).join('')}</div>`;
 };
 VIEWS.aqGames = el => { el.innerHTML=`<div class="card" style="margin-bottom:16px"><span class="tag">Multiplayer</span><p>Únete a nuestras sesiones. Servidores de voz disponibles para todos los miembros.</p></div><div class="grid g4">${GAMES.slice(1).map((g,i)=>`<div class="card hov fade-in" style="animation-delay:${i*.04}s;border-top:3px solid ${g.c}"><div style="font-size:30px">${g.e}</div><h3 style="font-size:15px;margin-top:6px">${esc(g.t)}</h3><p class="small">${esc(g.x)}</p></div>`).join('')}</div>`; };
@@ -2118,22 +2043,12 @@ body.editing .edit-banner{display:flex}
    visitantes: Dashboard → Publicar cambios → descarga content.json y
    súbelo junto a index.html en tu hosting.
    ===================================================================== */
-const DEV_VIDEOS=[{t:'Lógica LUA: optimización de memoria en WoW',a:'Jaiden',d:'15:45',yt:YT_ID,img:'img/wg/hero-hub.webp'},{t:'Tutorial: de Firebase a Supabase paso a paso',a:'Jaiden',d:'22:10',yt:YT_ID,img:'img/wg/hero-about.webp'},{t:'Posicionamiento: Rey Exánime 25H',a:'Soul Reapers',d:'14:20',yt:YT_ID,img:'img/wg/raid-icc25h.webp'},{t:'Guía de WeakAuras defensivos (SR)',a:'Jaiden',d:'08:15',yt:YT_ID,img:'img/wg/raid-sr25n.webp'}];
+const DEV_VIDEOS=[];
 const FOOD=[{t:'Pachamama Gourmet',e:'🍲',d:'Cocina arequipeña de autor. Ideal para celebrar un full clear.'},{t:'Trigal Café',e:'☕',d:'Café y postres para las reuniones de oficiales.'},{t:'Pastelería Fina Arequipa',e:'🍰',d:'Tortas para aniversarios de la hermandad.'}];
 const BIS_LISTS=[...BIS_DEFAULT];
 const SETTINGS={serverName:'UltimoWoW 3.3.5a',realmUW:'logon.ultimowow.com',realmTemplars:'logon.templarsknights.com',expansion:'Wrath of the Lich King',launcherVer:'Launcher v7.0 · Unificado',templarRules:'Cero tolerancia al uso de software de terceros (hacks).\nProhibido el ninja looting comprobado mediante reglas de banda en chat.\nMantener el respeto en los canales globales (Taberna, BuscarGrupo).'};
 const HEROES={};
 const BLOG=[
-  {_id:'p1',com:'all',tag:'Web Dev',title:'Nuevo launcher unificado: todas las comunidades en un solo lugar',excerpt:'Soul Reapers, Eternal Reapers, Pathwatch, Templars y Arequipa ahora comparten cuenta, EC, SoftReserve y blog. Te contamos todo.',cover:'img/wg/hero-hub.webp',video:'',author:'KilJaiden',date:addDays(-1),pin:true,views:342,reacts:{'⚔️':48,'🔥':31,'❤️':12},comments:[{n:'Yssera',t:'¡Quedó brutal! El EC en vivo es lo mejor.',d:addDays(-1)},{n:'Faelar',t:'Por fin todo en un solo sitio 🙌',d:addDays(-1)}],
-   html:'<p>Estamos migrando la infraestructura de todas nuestras páginas de <b>Firebase a Supabase</b>. Este launcher es el primer paso: <b>una sola cuenta</b> para todas las comunidades.</p><h2>¿Qué incluye?</h2><ul><li>EC con subasta en vivo y tiradas de dados.</li><li>SoftReserve con Loot Council.</li><li>Listas BIS de todas las clases (UltimoWoW).</li><li>Blog con videos, imágenes y reacciones.</li></ul><div class="callout">💡 Los oficiales pueden editar cualquier sección activando el <b>Modo edición</b> desde su avatar.</div><p>Mira el video del aniversario mientras tanto:</p><div class="emb-yt" data-yt="Id-KspQtJos" contenteditable="false">▶ Video de YouTube · Id-KspQtJos</div><blockquote>Forjados en batalla, unidos por la gloria.</blockquote>'},
-  {_id:'p2',com:'eternal',tag:'Raid',title:'ICC 25H Core 1: Sindragosa en farm y LK al 4%',excerpt:'Excelente semana de progreso. Revisamos el posicionamiento de la fase 3 del Rey Exánime para el jueves.',cover:'img/wg/raid-icc25h.webp',video:'Id-KspQtJos',author:'Thalorien',date:addDays(-2),views:211,reacts:{'⚔️':35,'💀':9},comments:[],
-   html:'<p>Sindragosa cayó al primer intento y el <b>Rey Exánime</b> quedó al 4%. El jueves sale el Core 2 con la misma estrategia.</p><h3>Puntos clave</h3><ol><li>Defile: moverse siempre hacia afuera.</li><li>Val\'kyr: stuns coordinados por grupo.</li><li>Fase de la Agonía de Escarcha: DPS full.</li></ol><div class="callout">⚠️ Revisen la videoguía #12 antes de la raid.</div>'},
-  {_id:'p3',com:'wargames',tag:'LUA 3.3.5a',title:'YssLootBoss v2.0 ya es obligatorio',excerpt:'Reemplaza definitivamente a Kheto Raid Tools. Sin él no podrás registrar SoftReserve ni recibir EC automáticos.',cover:'img/wg/raid-sr25n.webp',video:'',author:'Yssera',date:addDays(-4),views:158,reacts:{'🔥':22},comments:[],
-   html:'<p>Descárgalo en el <b>Repositorio de Addons</b>. Copia la carpeta en <code>Interface/AddOns</code> y reinicia el juego.</p>'},
-  {_id:'p4',com:'eternal',tag:'Eventos',title:'Aniversario Eternal Reapers: sorteos y raid temática',excerpt:'Celebramos un año más con foto grupal en Dalaran, sorteo de monturas y carrera por Rasganorte.',cover:'img/wg/cover-1.webp',video:'',author:'KilJaiden',date:addDays(-6),views:97,reacts:{'❤️':19,'🎉':14},comments:[],
-   html:'<p>¡Prepárense! Inscríbanse en la sección <b>Eventos</b>.</p>'},
-  {_id:'p5',com:'arequipa',tag:'Rebranding',title:'De AREQUIPA a Comunidad Arequipa',excerpt:'Nuestra nueva meta: una comunidad inmensa enfocada en la diversidad del gaming, la creación de contenido y la conexión local.',cover:'img/wg/hero-aq.webp',video:'',author:'KilJaiden',date:addDays(-8),views:120,reacts:{'🔥':17},comments:[],
-   html:'<p>Ahora la hermandad AREQUIPA se convierte en la <b>Comunidad Arequipa</b>. Pronto: torneos LAN en Cerro Colorado.</p>'}
 ];
 
 /* Colecciones globales (se mutan en sitio para mantener las referencias) */
@@ -2645,7 +2560,7 @@ VIEWS.srHome = el => {
 };
 VIEWS.aqHome = el => {
   el.innerHTML = heroE('aqHome',{img:'img/wg/hero-aq.webp',icon:'map',kicker:'Rebranding oficial',title:'De AREQUIPA a Comunidad Arequipa',text:'Ahora la hermandad AREQUIPA se convierte en la Comunidad Arequipa. Nuestra meta: crear una comunidad inmensa enfocada en la diversidad del gaming, la creación de contenido y la conexión local.',
-    actions:`<a class="btn btn-blue" href="https://www.facebook.com/Guild.AREQUIPA" target="_blank" rel="noopener">${ic('fb')} Facebook</a><a class="btn btn-ghost" href="https://discord.gg/7HBwTztPek" target="_blank" rel="noopener">${ic('dc')} Discord</a>`})
+    actions:`<a class="btn btn-blue" href="https://www.facebook.com/Guild.AREQUIPA" target="_blank" rel="noopener">${ic('fb')} Facebook</a><a class="btn btn-ghost" href="https://discord.gg/wH4BbNV75D" target="_blank" rel="noopener">${ic('dc')} Discord</a>`})
   + `<div class="grid g4">${[['news','Blog','arequipa-blog','Novedades de la comunidad'],['gamepad','Juegos activos','arequipa-juegos','Diablo IV, Rust, ARK, Raft y más'],['trophy','Eventos LAN','arequipa-eventos','Torneos presenciales en Cerro Colorado'],['map','Rutas locales','arequipa-rutas','Nuestros puntos de encuentro']].map(([i,t,g,d])=>`<a class="card hov" style="text-decoration:none" data-go="${g}"><h3><span style="color:var(--accent)">${ic(i)}</span>${t}</h3><p class="small">${d}</p></a>`).join('')}</div>`;
 };
 VIEWS.about = el => {
@@ -2685,9 +2600,9 @@ function videoCard(v,i,key){ const th=v.img||(v.yt?`https://i.ytimg.com/vi/${v.y
 function bindVideos(el,list){ el.addEventListener('click',e=>{ const c=e.target.closest('[data-vid]'); if(!c) return; const v=list.find(x=>x._id===c.dataset.vid); if(!v) return; if(!v.yt) return toast(isOfficer()?'Agrega el enlace de YouTube con ⚙':'Video próximamente');
   openModal(`<div class="modal-h"><h3>${v.n?v.n+'. ':''}${esc(v.t)}</h3></div><div class="modal-b">${ytPlayer(v.yt,{title:'',auto:true})}</div>`,{wide:true}); hydrateYT($('#modal')); }); }
 VIEWS.devVideos = el => { setHead(addBtn('devVideos','Nuevo video'));
-  el.innerHTML = `<div class="grid g3">${DEV_VIDEOS.map((v,i)=>videoCard(v,i,'devVideos')).join('')}${addTile('devVideos','Agregar video')}</div><p class="muted small" style="margin-top:16px">Más contenido en <a href="https://www.youtube.com/@wargames-TV" target="_blank" rel="noopener">youtube.com/@wargames-TV</a></p>`; bindVideos(el,DEV_VIDEOS); };
+  el.innerHTML = `<div class="grid g3">${DEV_VIDEOS.map((v,i)=>videoCard(v,i,'devVideos')).join('')}${addTile('devVideos','Agregar video')}</div><p class="muted small" style="margin-top:16px">Más contenido en <a href="https://www.youtube.com/@Comunidad-Wargames" target="_blank" rel="noopener">youtube.com/@Comunidad-Wargames</a></p>`; bindVideos(el,DEV_VIDEOS); };
 VIEWS.videoguides = el => { setHead(addBtn('videoguides','Nueva videoguía'));
-  el.innerHTML = `<div class="card" style="margin-bottom:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div style="flex:1"><span class="tag">Aniversario UltimoWoW</span><h3>Ciudadela de la Corona de Hielo · ${VIDEOGUIDES.length} jefes</h3><p class="small">Grabado por Soul Reapers en 25 heroico. Haz clic en un jefe para ver la guía.</p></div><a class="btn btn-red btn-sm" href="https://www.youtube.com/@wargames-TV" target="_blank" rel="noopener">${ic('yt')} Canal</a></div>
+  el.innerHTML = `<div class="card" style="margin-bottom:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div style="flex:1"><span class="tag">Aniversario UltimoWoW</span><h3>Ciudadela de la Corona de Hielo · ${VIDEOGUIDES.length} jefes</h3><p class="small">Grabado por Soul Reapers en 25 heroico. Haz clic en un jefe para ver la guía.</p></div><a class="btn btn-red btn-sm" href="https://www.youtube.com/@Comunidad-Wargames" target="_blank" rel="noopener">${ic('yt')} Canal</a></div>
   <div class="grid g3">${VIDEOGUIDES.map((v,i)=>videoCard({...v,n:i+1,img:v.img},i,'videoguides')).join('')}${addTile('videoguides','Agregar videoguía')}</div>`; bindVideos(el,VIDEOGUIDES); };
 VIEWS.games = el => { setHead(addBtn('games','Nuevo juego'));
   el.innerHTML = `<div class="card" style="margin-bottom:18px"><span class="tag">Nuestros equipos gaming</span><p>Además de WoW, la comunidad se organiza en estos juegos. Servidores de voz disponibles para todos los miembros en Discord.</p></div><div class="grid g4">${GAMES.map((g,i)=>`<div class="card hov fade-in" style="animation-delay:${i*.04}s;border-top:3px solid ${g.c}" data-info="games|${g._id}">${tools('games',g._id)}<div style="font-size:34px;margin-bottom:8px">${esc(g.e)}</div><h3 style="font-size:15px">${esc(g.t)}</h3><p class="small">${esc(g.x)}</p></div>`).join('')}${addTile('games','Agregar juego')}</div>`; };
@@ -2877,13 +2792,7 @@ const GUILD_FIELDS=['dkp','dkpLogs','auction','sr','council','applications','att
 const gk = ()=> GUILDS.includes(route.com)?route.com:(S.activeGuild||'eternal');
 function writeBackGuild(){ if(!S.g||!S.activeGuild) return; const g=S.g[S.activeGuild]; GUILD_FIELDS.forEach(f=>g[f]=S[f]); }
 function seedArequipa(){ const d=defaultState(); const g={}; GUILD_FIELDS.forEach(f=>g[f]=d[f]);
-  Object.keys(g.dkp).forEach((n,i)=>{ const life=90+((i*29)%120), spent=(i*17)%60; g.dkp[n]={cur:life-spent,spent,life}; });
-  g.sr=[{id:'aq1',name:'ICC 25N · Comunidad Arequipa',max:2,lock:Date.now()+1000*60*60*40,locked:false,reserves:[{user:'Sylvaria',char:'Sylvaria',item:50365},{user:'Faelar',char:'Faelar',item:50363}]}];
-  g.attendance=g.attendance.slice(0,2).map(a=>({...a,raid:a.raid.replace('25H','25N'),present:a.present.slice(0,12)}));
-  g.loot=[{id:uid(),date:addDays(-2),winner:'Sylvaria',item:50365,cost:'40 EC',officer:'Grimthor'}];
-  g.applications=[]; g.bank=[]; g.customEvents=[{id:uid(),date:addDays(5),name:'Torneo LAN Cerro Colorado',time:'15:00'}];
-  g.rooms=[{id:'ra1',name:'Radio Arequipa',official:true,pl:[{t:'Ciudad Blanca',a:'Playlist de la comunidad',y:'https://www.youtube.com/results?search_query=musica+arequipa'}]}]; g.chat={ra1:[]};
-  g.dkpLogs=[{id:uid(),date:addDays(-2),officer:'Grimthor',action:'Asistencia',target:'Raid completa',amount:'+10',reason:'ICC 25N'}];
+  g.sr=[]; g.dkp={}; g.attendance=[]; g.loot=[]; g.applications=[]; g.bank=[]; g.customEvents=[]; g.dkpLogs=[]; g.rooms=[]; g.chat={};
   return g; }
 function ensureGuilds(){ if(S.g&&S.g.eternal&&S.g.arequipa) return; S.g={eternal:{},arequipa:seedArequipa()}; S.activeGuild='eternal'; GUILD_FIELDS.forEach(f=>S.g.eternal[f]=S[f]); DB.save(S); }
 function activateGuild(k){ ensureGuilds(); if(!GUILDS.includes(k)) return; if(S.activeGuild===k) { GUILD_FIELDS.forEach(f=>{ if(S.g[k][f]!==S[f]) S[f]=S.g[k][f]; }); return; } writeBackGuild(); S.activeGuild=k; GUILD_FIELDS.forEach(f=>S[f]=S.g[k][f]); }
@@ -2910,7 +2819,7 @@ const INFO = {
       ${occ[0]?`<div style="margin-top:16px"><div class="small muted" style="margin-bottom:6px">Empieza en</div><div class="countdown" data-cd="${occ[0].inst}">${countdownHTML(occ[0].inst-Date.now())}</div></div>`:''}`}; },
   events: it=>{ const on=S.user&&(S.eventSign?.[it.t]||[]).includes(S.user.name); return {img:it.yt?'':it.img,kicker:it.tag,title:it.t,
     body:`${it.yt?ytPlayer(it.yt,{thumb:it.img}):''}<div class="info-grid">${it.date?`<div><small>Fecha</small><b>${fmtDate(it.date)}</b></div>`:''}<div><small>Inscritos</small><b>${(S.eventSign?.[it.t]||[]).length}</b></div><div><small>Categoría</small><b>${esc(it.tag||'—')}</b></div></div><p style="line-height:1.7;color:var(--text2)">${esc(it.d||'')}</p><button class="btn ${on?'btn-ghost':'btn-blue'}" style="margin-top:12px" data-evm="${esc(it.t)}">${on?'✓ Ya estás inscrito':'Inscribirme'}</button>`}; },
-  games: it=>({emoji:it.e,color:it.c,kicker:'Otros juegos',title:it.t,body:`<p style="line-height:1.7;color:var(--text2)">${esc(it.x||'')}</p><a class="btn btn-ghost btn-sm" style="margin-top:12px" href="https://discord.gg/7HBwTztPek" target="_blank" rel="noopener">${ic('dc')} Buscar grupo en Discord</a>`}),
+  games: it=>({emoji:it.e,color:it.c,kicker:'Otros juegos',title:it.t,body:`<p style="line-height:1.7;color:var(--text2)">${esc(it.x||'')}</p><a class="btn btn-ghost btn-sm" style="margin-top:12px" href="https://discord.gg/wH4BbNV75D" target="_blank" rel="noopener">${ic('dc')} Buscar grupo en Discord</a>`}),
   clients: it=>({logo:it.logo,kicker:'Cliente de juego',title:it.t,body:`<p style="color:var(--text2);line-height:1.7">${esc(it.x||'')}</p><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">${it.url?`<a class="btn btn-blue" href="${esc(it.url)}" target="_blank" rel="noopener">${ic('download')} Descargar</a>`:'<span class="st wait">Enlace pendiente</span>'}<button class="btn btn-ghost" data-go="servidores-guias" data-close>${ic('scroll')} Cómo configurarlo</button></div>`}),
   food: it=>({img:it.img,emoji:it.img?'':it.e,kicker:'Rutas locales · Arequipa',title:it.t,body:`<p style="color:var(--text2);line-height:1.7">${esc(it.d||'')}</p>${it.url?`<a class="btn btn-blue btn-sm" style="margin-top:12px" href="${esc(it.url)}" target="_blank" rel="noopener">${ic('map')} Ver ubicación</a>`:''}`}),
   rules: it=>({kicker:'Normativa',title:it.cat,body:`<ol style="margin:6px 0 0 20px;line-height:2;color:var(--text2);font-size:14.5px">${(it.items||[]).map(x=>`<li>${x}</li>`).join('')}</ol>`}),
@@ -3333,5 +3242,6 @@ const _dash1=VIEWS.dash; VIEWS.dash=(el,ch,p)=>{ normLoot(); _dash1(el,ch,p); co
   try{ if(!location.hash) history.replaceState(null,'','#wargames-inicio'); }catch(e){}
 })();
 </script>
+<script src="js/emojis.js"></script>
 </body>
 </html>

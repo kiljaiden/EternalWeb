@@ -15,7 +15,7 @@
   try { if (window.self !== window.top) document.documentElement.classList.add('en-marco'); } catch (e) { document.documentElement.classList.add('en-marco'); }
   const MODE = window.WG_MODE || 'hub';
   const TOOLS = MODE === 'er-tools';
-  const ER_WEB_DEF = 'https://claude.ai/artifact/N3kcZW5FySqSg4qhCt7cmN';
+  const ER_WEB_DEF = 'https://eternalguild.netlify.app/';
   const erWeb = () => (SETTINGS.erWeb || ER_WEB_DEF).trim();
   const erToolsUrl = () => { const u = erWeb(); return /herramientas\.html/.test(u) ? u : u.replace(/\/?$/, '') + (/claude\.ai\/artifact\//.test(u) ? '' : '/herramientas/'); };
   const DB_URL = () => String(SETTINGS.bisDb || 'https://wotlk.ultimowow.com').replace(/\/+$/, '');
@@ -65,7 +65,9 @@
     ] : [
       { n: 'Hermandad', ch: [{ id: 'inicio', t: 'Bienvenida', i: 'home', v: 'erHome' }, { id: 'noticias', t: 'Blog y Noticias', i: 'news', v: 'erNews' }, { id: 'reclutamiento', t: 'Reclutamiento', i: 'users', v: 'recruit', pill: 'Abierto' }, { id: 'horarios', t: 'Horarios de Raid', i: 'clock', v: 'schedule' }, { id: 'calendario', t: 'Calendario', i: 'calendar', v: 'calendar' }, { id: 'eventos', t: 'Eventos', i: 'star', v: 'events' }] },
       { n: 'Progresión PvE', ch: [{ id: 'roster', t: 'Roster', i: 'users', v: 'erRoster' }, { id: 'videoguias', t: 'Videoguías ICC', i: 'video', v: 'videoguides' }, { id: 'bis', t: 'Items BIS', i: 'gem', v: 'bis' }, { id: 'guias', t: 'Guías y WA', i: 'scroll', v: 'guides' }] },
-      { n: 'Herramientas', ch: [{ id: 'herramientas', t: 'Herramientas de la hermandad', i: 'coins', v: 'erTools' }, { id: 'normativa', t: 'Normativa', i: 'shield', v: 'rules' }, { id: 'redes', t: 'Redes Sociales', i: 'share', v: 'socials' }] }
+      { n: 'Herramientas', ch: [{ id: 'herramientas', t: 'Herramientas de la hermandad', i: 'coins', v: 'erTools' }, { id: 'normativa', t: 'Normativa', i: 'shield', v: 'rules' }, { id: 'redes', t: 'Redes Sociales', i: 'share', v: 'socials' }] },
+      { n: 'Gestión', ch: [{ id: 'perfil', t: 'Mi Perfil', i: 'user', v: 'profile' }, { id: 'oficiales', t: 'Panel de Oficiales', i: 'cog', v: 'officers', officer: true }] },
+      { n: 'Herramientas de oficiales', ch: ER_TOOL_CATS.flatMap((c) => c.ch).filter((h) => !['perfil', 'oficiales', 'normativa', 'rules'].includes(h.id)).map((h) => Object.assign({}, h, { officer: true })) }
     ]
   });
   COMMUNITIES.soulreapers = {
@@ -82,26 +84,33 @@
     cats: [{ n: 'Comunidad', ch: [{ id: 'inicio', t: 'Nueva Meta', i: 'home', v: 'aqHome7' }, { id: 'blog', t: 'Blog Arequipa', i: 'news', v: 'aqBlog' }, { id: 'juegos', t: 'Juegos activos', i: 'gamepad', v: 'aqGames' }, { id: 'torneos', t: 'Torneos online', i: 'trophy', v: 'aqOnline' }] }]
   });
   COMMUNITIES.wargames.logo = 'img/emblema.webp';
+  if (!TOOLS) COMMUNITIES.wargames.cats.push({ n: 'Mi cuenta', ch: [{ id: 'perfil', t: 'Mi perfil y personajes', i: 'user', v: 'profile' }] });
   TAB_ORDER.splice(0, TAB_ORDER.length, ...(TOOLS ? ['eternal'] : ['wargames', 'eternal', 'pathwatch', 'soulreapers', 'servidores', 'arequipa']));
   if (TOOLS) {
     const p0 = parseHash; parseHash = function () { const r = p0(); if (r.com !== 'eternal' && r.com !== 'admin') return { com: 'eternal', ch: 'inicio', param: '' }; return r; };
   }
 
+  /* Las herramientas de hermandad son solo de Eternal Reapers: los enlaces hechos desde Arequipa van allí */
+  if (!TOOLS) { const p1 = parseHash; parseHash = function () { const m = /^#?(?:arequipa|soulreapers)-(dkp|softreserve|council|asistencia|loteo|banco|workshop|taberna|directorio|perfil|oficiales)\b(.*)$/.exec(location.hash); if (m) history.replaceState(null, '', '#eternal-' + m[1] + m[2]); return p1(); }; }
+  /* En las herramientas, las secciones públicas están en la portada de la hermandad */
+  const ER_PORTADA = { 'eternal-horarios': 'bandas', 'eternal-reclutamiento': 'reclutamiento', 'eternal-noticias': 'noticias', 'eternal-roster': 'roster' };
+
   /* Enlaces viejos a Soul Reapers (WoW) apuntan a Eternal Reapers */
   const OLD_GO = { 'soulreapers-bis': 'eternal-bis', 'soulreapers-horarios': 'eternal-horarios', 'soulreapers-reclutamiento': 'eternal-reclutamiento', 'soulreapers-eventos': 'eternal-eventos', 'soulreapers-videoguias': 'eternal-videoguias', 'soulreapers-redes': 'eternal-redes' };
-  const TOOL_CH = ['dkp', 'softreserve', 'council', 'asistencia', 'loteo', 'banco', 'workshop', 'taberna', 'directorio', 'perfil', 'oficiales'];
+  const TOOL_CH = ['dkp', 'softreserve', 'council', 'asistencia', 'loteo', 'banco', 'workshop', 'taberna', 'directorio'];
   document.addEventListener('click', (e) => {
     const g = e.target.closest('[data-go]'); if (!g) return;
     let v = g.dataset.go;
-    if (OLD_GO[v]) { g.dataset.go = OLD_GO[v]; return; }
+    if (OLD_GO[v]) { g.dataset.go = OLD_GO[v]; v = OLD_GO[v]; }
+    if (TOOLS && ER_PORTADA[v]) { e.preventDefault(); e.stopImmediatePropagation(); location.href = '../index.html#' + ER_PORTADA[v]; return; }
     const m = /^(eternal|arequipa)-([a-z]+)$/.exec(v);
-    if (!TOOLS && m && TOOL_CH.includes(m[2])) { e.preventDefault(); e.stopImmediatePropagation(); window.open(erToolsUrl(), '_blank', 'noopener'); }
+    if (!TOOLS && m && TOOL_CH.includes(m[2]) && !isOfficer()) { e.preventDefault(); e.stopImmediatePropagation(); window.open(erToolsUrl() + '#eternal-' + m[2], '_blank', 'noopener'); }
   }, true);
-  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (OLD_GO[h]) history.replaceState(null, '', '#' + OLD_GO[h]); });
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (OLD_GO[h]) history.replaceState(null, '', '#' + OLD_GO[h]); else if (TOOLS && ER_PORTADA[h]) location.href = '../index.html#' + ER_PORTADA[h]; }, true);
 
   /* Logos propios en el encabezado lateral y las pestañas */
   const _side = renderSidebar;
-  renderSidebar = function () { _side(); const c = COMMUNITIES[route.com]; if (c && c.logo) { const cr = $('#sideHead .crest'); if (cr) { cr.classList.add('has-logo'); cr.innerHTML = `<img src="${c.logo}" alt="">`; } } };
+  renderSidebar = function () { _side(); if (!TOOLS && !isOfficer()) document.querySelectorAll('.chan.locked').forEach((a) => { const g = a.parentElement; a.remove(); if (g && g !== document.body && !g.querySelector('.chan')) g.style.display = 'none'; }); const c = COMMUNITIES[route.com]; if (c && c.logo) { const cr = $('#sideHead .crest'); if (cr) { cr.classList.add('has-logo'); cr.innerHTML = `<img src="${c.logo}" alt="">`; } } };
 
   /* ---------- 4. Barra derecha: sin miembros ni actividad inventados ---------- */
   renderFriends = function () {
@@ -293,6 +302,72 @@
       document.documentElement.classList.add('sin-barra');
     }
   })();
+
+  /* ---------- Dashboard: resumen con datos reales y a qué web llega cada publicación ---------- */
+  const DESTINOS = { all: ['Launcher', 'Comunidad Wargames', 'Eternal Reapers'], eternal: ['Launcher', 'Eternal Reapers'], wargames: ['Launcher', 'Comunidad Wargames'], pathwatch: ['Launcher', 'Comunidad Wargames'], soulreapers: ['Launcher', 'Comunidad Wargames'], arequipa: ['Launcher', 'Comunidad Wargames'] };
+  const COL_WEB = { Launcher: '#148eff', 'Comunidad Wargames': '#e5484d', 'Eternal Reapers': '#f8b700' };
+  const chipsWeb = (com) => (DESTINOS[com || 'all'] || ['Launcher']).map((w) => `<span class="dw" style="--c:${COL_WEB[w]}">${w}</span>`).join('');
+  VIEWS.dash = function (el) {
+    if (typeof ensureGuilds === 'function') { ensureGuilds(); activateGuild('eternal'); }
+    if (typeof normLoot === 'function') normLoot();
+    const u = S.user, R = ER_ROSTER();
+    const pA = S.applications.filter((a) => a.status === 'pend'), pB = S.bank.filter((b) => b.status === 'pend');
+    const n80 = R.filter((x) => (x.l || 0) >= 80), gs = n80.filter((x) => x.gs > 0), prox = raidOccurrences().slice(0, 5);
+    const cl = {}; n80.forEach((x) => { const k = x.c || 'Sin clase'; cl[k] = (cl[k] || 0) + 1; });
+    const posts = BLOG.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 6);
+    const cuando = (t) => new Date(t).toLocaleString('es-PE', { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const wa = WEAKAURAS.filter((w) => w.str).length, dkp = Object.entries(S.dkp).sort((a, b) => b[1].cur - a[1].cur).slice(0, 6), att = S.attendance.slice(0, 8).reverse();
+    const sync = (window.ER_ROSTER || {}).ts, abiertos = S.councils.filter((c) => c.status === 'open').length;
+    setHead(`<button class="btn btn-gold btn-sm" data-newpost="all">${ic('plus')} Nueva publicación</button>`);
+    const kpi = (i, k, v, s, g, al) => `<div class="kpi ${al ? 'alert' : ''}" data-go="${g}"><div class="k">${ic(i)} ${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+    const grupo = (t, L) => `<div class="dq"><h4>${t}</h4><div class="qa">${L.map(([i, n, a]) => `<button ${a}>${ic(i)} ${n}</button>`).join('')}</div></div>`;
+    el.innerHTML = `
+    <div class="card dash-hola">${avatarHTML(u.name, u.cls, u.status, 54)}<div style="flex:1;min-width:220px"><span class="tag" style="color:var(--gold);margin:0">${esc(u.rank)}</span><h3 style="font-size:20px;margin:2px 0">Hola, ${esc(u.name)}</h3>
+      <p class="small">${pA.length + pB.length ? `Tienes <b style="color:var(--gold2)">${pA.length + pB.length} solicitudes</b> por revisar.` : 'No hay solicitudes pendientes.'}${prox[0] ? ` Próxima raid: <b style="color:#fff">${esc(prox[0].s.raid)}</b> (${cuando(prox[0].inst)})` : ''}</p></div>
+      <button class="btn ${canEdit() ? 'btn-gold' : 'btn-ghost'} btn-sm" onclick="toggleEdit()">${ic('cog')} Modo edición: ${canEdit() ? 'activado' : 'desactivado'}</button></div>
+    ${S.auction || abiertos || S.lootQueue.length ? `<div class="card dash-hola"><b>Loteo en curso</b><span class="small muted">${S.auction ? 'Subasta abierta. ' : ''}${S.lootQueue.length ? S.lootQueue.length + ' objetos en cola. ' : ''}${abiertos ? abiertos + ' votaciones abiertas.' : ''}</span><span style="flex:1"></span><button class="btn btn-gold btn-sm" data-go="eternal-dkp">Ir al loteo</button></div>` : ''}
+    <div class="kpis">
+      ${kpi('users', 'Roster', R.length, `${n80.length} a nivel 80`, 'eternal-directorio')}
+      ${kpi('shield', 'GS medio', gs.length ? Math.round(gs.reduce((a, x) => a + x.gs, 0) / gs.length) : '—', gs.length ? `de ${gs.length} miembros con GS` : 'aún sin GS: llega con WG Sync', 'eternal-directorio')}
+      ${kpi('scroll', 'Postulaciones', pA.length, 'por revisar', 'eternal-oficiales', pA.length)}
+      ${kpi('bank', 'Banco', pB.length, 'solicitudes por revisar', 'eternal-oficiales', pB.length)}
+      ${kpi('news', 'Publicaciones', BLOG.length, 'en el launcher', 'admin-blog')}
+      ${kpi('puzzle', 'Addons', ADDONS.length, `y ${wa} WeakAuras con texto`, 'admin-contenido-addons')}
+    </div>
+    <div class="dgrid">
+      <div class="card c8"><div class="chart-t">Tus publicaciones y dónde salen</div><div class="chart-s">La comunidad que eliges al publicar decide en qué webs aparece</div>
+        ${posts.map((p) => `<div class="dp"><div class="meta"><b>${esc(p.title)}</b><small>${esc(p.tag || 'Noticias')} · ${fmtDate(p.date)}</small></div><div class="dws">${chipsWeb(p.com)}</div><button class="icon-btn" data-editpost="${esc(p._id)}" title="Editar" aria-label="Editar ${esc(p.title)}">${ic('cog')}</button></div>`).join('') || '<div class="empty" style="padding:20px">Todavía no hay publicaciones.</div>'}
+        <div class="dnota"><b>«Todas»</b> sale en las tres webs. <b>Eternal Reapers</b> sale en el launcher y en la web de la hermandad. <b>El resto</b> sale en el launcher y en Comunidad Wargames.</div></div>
+      <div class="card c4"><div class="chart-t">Pendientes de revisión</div><div class="chart-s">Aprueba sin salir de aquí</div>
+        ${[...pA.map((a) => ['app', a.id, a.char, `Postulación · ${(CLASSES[a.cls] || {}).n || ''} ${a.spec || ''} · GS ${a.gs || '—'}`]), ...pB.map((b) => ['bank', b.id, b.user, `Banco · ${b.qty}× ${b.detail}`])].map(([t, id, n, s]) => `<div class="dp"><div class="meta"><b>${esc(n)}</b><small>${esc(s)}</small></div><button class="icon-btn" style="color:var(--ok)" data-qa="${t}|${esc(id)}|ok" title="Aprobar" aria-label="Aprobar">${ic('check')}</button><button class="icon-btn" style="color:var(--bad)" data-qa="${t}|${esc(id)}|no" title="Rechazar" aria-label="Rechazar">${ic('x')}</button></div>`).join('') || '<div class="empty" style="padding:20px">Nada pendiente</div>'}
+        <div class="chart-t" style="margin-top:18px">Próximas raids</div>${prox.map((o) => `<div class="dp"><div class="meta"><b>${esc(o.s.raid)}</b><small>${cuando(o.inst)} (tu hora)</small></div></div>`).join('') || '<div class="empty" style="padding:20px">Sin horarios</div>'}</div>
+      <div class="card c12"><div class="chart-t">Acciones rápidas</div><div class="dqs">
+        ${grupo('Publicar', [['news', 'Noticia', 'data-newpost="all"'], ['puzzle', 'Addon', 'data-add="addons"'], ['aura', 'WeakAura', 'data-add="weakauras"'], ['video', 'Videoguía', 'data-add="videoguides"'], ['star', 'Evento', 'data-add="events"'], ['zap', 'Anuncio', 'data-add="promos"']])}
+        ${grupo('Hermandad', [['gavel', 'Panel de oficiales', 'data-go="eternal-oficiales"'], ['coins', 'EC y subastas', 'data-go="eternal-dkp"'], ['bookmark', 'SoftReserve', 'data-go="eternal-softreserve"'], ['users', 'Asistencia', 'data-go="eternal-asistencia"'], ['bank', 'Banco', 'data-go="eternal-banco"'], ['clock', 'Horarios', 'data-go="admin-contenido-schedule"']])}
+        ${grupo('Sitio', [['layout', 'Todo el contenido', 'data-go="admin-contenido"'], ['cog', 'Ajustes', 'data-go="admin-ajustes"'], ['share', 'Copia de seguridad', 'data-go="admin-publicar"'], ['globe', 'Web Comunidad Wargames', 'data-abre="https://cwargames.netlify.app/"'], ['globe', 'Web Eternal Reapers', 'data-abre="https://eternalguild.netlify.app/"']])}</div></div>
+      <div class="card ${dkp.length || att.length ? 'c6' : 'c12'}"><div class="chart-t">Nivel 80 por clase</div><div class="chart-s">Roster de Eternal Reapers${sync ? ` · sincronizado el ${new Date(sync).toLocaleDateString('es-PE')}` : ''}</div>${hbars(Object.entries(cl).sort((a, b) => b[1] - a[1]).map(([l, v]) => ({ l, v, u: 'personajes' })))}</div>
+      ${dkp.length ? `<div class="card c6"><div class="chart-t">EC actuales</div><div class="chart-s">Jugadores con más puntos</div>${hbars(dkp.map(([l, d]) => ({ l, v: d.cur, u: 'EC' })))}</div>` : ''}
+      ${att.length ? `<div class="card c6"><div class="chart-t">Asistencia por raid</div><div class="chart-s">Últimas ${att.length} raids</div>${vbars(att.map((a) => ({ l: `${a.raid} · ${fmtDate(a.date)}`, s: a.date.slice(5).split('-').reverse().join('/'), v: a.present.length, tip: `${a.present.length} jugadores` })))}</div>` : ''}
+    </div>`;
+    el.onclick = (e) => {
+      const w = e.target.closest('[data-abre]'); if (w) { window.open(w.dataset.abre, '_blank', 'noopener'); return; }
+      const q = e.target.closest('[data-qa]'); if (!q) return; const [t, id, st] = q.dataset.qa.split('|');
+      const x = (t === 'app' ? S.applications : S.bank).find((y) => y.id === id); if (!x) return;
+      x.status = st; save(); toast(st === 'ok' ? '✅ Aprobado' : 'Rechazado'); render();
+    };
+  };
+  document.head.insertAdjacentHTML('beforeend', `<style>
+    .dash-hola{margin-bottom:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+    .dp{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+    .dp .meta{flex:1;min-width:0}.dp .meta b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dp .meta small{color:var(--muted)}
+    .dws{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+    .dw{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--text2);white-space:nowrap;padding:3px 8px;border:1px solid var(--line2);border-radius:99px}
+    .dw::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--c)}
+    .dnota{margin-top:12px;font-size:12.5px;line-height:1.55;color:var(--muted)}.dnota b{color:var(--text2)}
+    .dqs{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:12px}.dq h4{font-size:12.5px;color:var(--muted);margin-bottom:8px}.dq .qa{grid-template-columns:1fr 1fr}
+    @media(max-width:1100px){.dqs{grid-template-columns:1fr}}
+    @media(max-width:640px){.dp{flex-wrap:wrap}.dws{order:3;width:100%;justify-content:flex-start}}
+  </style>`);
 
   /* ---------- Ingresar con Discord (mismo proyecto de Supabase) ---------- */
   if (typeof openLogin === 'function') {

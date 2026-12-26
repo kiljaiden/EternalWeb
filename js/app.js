@@ -73,7 +73,7 @@
     // Reclutamiento
     const rec = lines(s.reclutamiento);
     $('recruit').innerHTML = rec.length ? rec.map(([cl, p, roles]) => { const c = R.claseOf({ c: cl }); const k = norm(p || ''); const cls2 = /alta/.test(k) ? 'alta' : /media/.test(k) ? 'media' : /cerr/.test(k) ? 'cerrado' : 'baja';
-      return `<div class="rc ${cls2 === 'cerrado' ? 'closed' : ''}" style="--cc:${c.col}">${R.classIcon(c)}<div><b>${esc(cl)}</b><small>${esc(roles || '')}</small><span class="pri ${cls2}">${esc(p || '')}</span></div></div>`; }).join('') : '<div class="empty">Por ahora no hay reclutamiento abierto.</div>';
+      return `<div class="rc ${cls2 === 'cerrado' ? 'closed' : ''}" style="--cc:${c.col}">${R.classIcon(c)}<div><b>${esc(cl)}</b><small>${esc(roles || '')}</small><span class="pri ${cls2}">${esc(p || '')}</span></div></div>`; }).join('') : '<div class="empty">La lista de clases que buscamos aún no está publicada. Puedes postular igualmente.</div>';
     $('reqs').innerHTML = md(s.requisitos);
     $('myApp').textContent = S.myApp ? `Tu postulación está ${S.myApp.estado === 'aceptada' ? 'aceptada. ¡Bienvenido!' : S.myApp.estado === 'rechazada' ? 'rechazada por ahora.' : 'en revisión.'}` : '';
 
@@ -151,7 +151,7 @@
       el.innerHTML = F[ptab].map((f) => fieldHtml(f, s[f[0]])).join('') + '<button class="btn soul" id="pSave"><i class="fa-solid fa-floppy-disk"></i>Guardar</button>';
       $('pSave').onclick = async () => { const n = Object.assign({}, S.site); el.querySelectorAll('[data-k]').forEach((x) => { n[x.dataset.k] = x.value; }); try { await B.saveSite(n); S.site = n; render(); toast('Guardado'); } catch (e) { toast('No se pudo guardar: ' + (e.message || 'error')); } };
     } else if (ptab === 'noticias') {
-      const all = S.items.filter((i) => i.tipo === 'post').sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+      const all = S.items.filter((i) => i.tipo === 'post' && !i.deLauncher).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
       el.innerHTML = `<button class="btn soul" data-ned=""><i class="fa-solid fa-plus"></i>Nueva noticia</button><div class="list" style="margin-top:14px">${all.map((p) => `<div class="li"><div><b>${esc(p.titulo)}</b><br><small>${esc(fdate(p.fecha))} · ${p.estado === 'publicado' ? 'Publicada' : 'Borrador'}</small></div><div style="display:flex;gap:6px"><button class="btn sm" data-ned="${esc(p.id)}">Editar</button><button class="btn sm danger" data-ndel="${esc(p.id)}">Borrar</button></div></div>`).join('') || '<div class="empty">No hay noticias.</div>'}</div>`;
       el.querySelectorAll('[data-ned]').forEach((b) => b.onclick = () => editPost(b.dataset.ned));
       el.querySelectorAll('[data-ndel]').forEach((b) => b.onclick = async () => { if (!confirm('¿Borrar esta noticia?')) return; await B.deleteItem(b.dataset.ndel); toast('Noticia borrada'); });

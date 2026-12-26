@@ -69,7 +69,7 @@ create table if not exists public.contenido (
 
 alter table public.contenido drop constraint if exists contenido_tipo_check;
 alter table public.contenido add constraint contenido_tipo_check
-  check (tipo in ('addon', 'weakaura', 'guia', 'episodio', 'grupo', 'post', 'evento', 'miembro'));
+  check (tipo in ('addon', 'weakaura', 'guia', 'episodio', 'grupo', 'post', 'evento', 'miembro', 'juego'));
 
 -- 3) Ajustes del sitio (textos de portada, redes sociales…)
 create table if not exists public.ajustes (

@@ -66,3 +66,4 @@
 .wr-nm b{font-size:16px}
 @media(hover:none){.wr-m .wr-ic:has(img):hover img{transform:none}}
 @media(prefers-reduced-motion:reduce){.wr-ic img{transition:none}}
+.wr-nm small .wr-gs{font-size:12px;color:var(--gold,#E8C15A);font-weight:700}

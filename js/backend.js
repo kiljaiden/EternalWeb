@@ -124,6 +124,25 @@
     return api;
   }
 
+  /* Publicaciones hechas en el launcher: se leen de app_state y se muestran aquí según su comunidad. */
+  const LAUNCHER = 'https://comunidad-wargames.vercel.app/';
+  function textoDe(html) {
+    const d = new DOMParser().parseFromString(String(html || ''), 'text/html'); const fuera = (s) => /^https:\/\//i.test(s || '') ? s : '';
+    const w = (n) => { if (n.nodeType === 3) return n.nodeValue.replace(/\s+/g, ' '); if (n.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(n.tagName)) return ''; const t = [...n.childNodes].map(w).join('');
+      switch (n.tagName) { case 'H1': case 'H2': case 'H3': case 'H4': return '\n\n## ' + t.trim() + '\n'; case 'P': case 'DIV': return '\n\n' + t.trim() + '\n'; case 'LI': return '\n- ' + t.trim(); case 'BR': return '\n'; case 'B': case 'STRONG': return t.trim() ? '**' + t.trim() + '**' : ''; case 'A': return fuera(n.getAttribute('href')) ? '[' + t.trim() + '](' + n.getAttribute('href') + ')' : t; default: return t; } };
+    return w(d.body).replace(/\n{3,}/g, '\n\n').trim();
+  }
+  const img7 = (u) => (/^https:\/\//i.test(u || '') ? u : /^img\/[\w\/.-]+$/.test(u || '') ? LAUNCHER + u : '');
+  async function postsDelLauncher(sb) {
+    try {
+      const { data } = await sb.from('app_state').select('blog:state->c->blog').eq('id', 'global').maybeSingle();
+      const quiero = SITE === 'er' ? ['all', 'eternal'] : ['all', 'wargames', 'soulreapers', 'pathwatch', 'arequipa'];
+      return ((data && data.blog) || []).filter((p) => p && p._id && p.title && !p.draft && !p.hidden && quiero.includes(p.com || 'all')).map((p) => ({
+        id: 'lz-' + p._id, tipo: 'post', estado: 'publicado', titulo: p.title, resumen: p.excerpt || '', categoria: p.tag || 'Noticias', imagen: img7(p.cover), fecha: String(p.date || '').slice(0, 10), destacado: false, marca: p.com === 'pathwatch' ? 'pathwatch' : 'wargames', deLauncher: true,
+        cuerpo: textoDe(p.html) + (p.video && /^[\w-]{11}$/.test(p.video) ? '\n\n[Ver el video en YouTube](https://www.youtube.com/watch?v=' + p.video + ')' : '') }));
+    } catch (e) { return []; }
+  }
+
   /* ---------- Supabase (tu web publicada) ---------- */
   function supabaseBackend() {
     let sb = null, meV = null, presenceCh = null, presenceState = {};
@@ -163,7 +182,7 @@
       canDiscord: true,
       async signInDiscord() { const back = location.origin + location.pathname; const { error } = await sb.auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: back, scopes: 'identify email' } }); if (error) throw error; },
       watchItems(f, err) {
-        const load = async () => { const { data, error } = await sb.from('contenido').select('*').eq('sitio', SITE); if (error) { err && err(error); return; } f(data.map(row2item)); };
+        const load = async () => { const { data, error } = await sb.from('contenido').select('*').eq('sitio', SITE); if (error) { err && err(error); return; } const propios = data.map(row2item); f(propios); const del = await postsDelLauncher(sb); if (del.length) f(propios.concat(del)); };
         load();
         const ch = sb.channel('contenido-cambios').on('postgres_changes', { event: '*', schema: 'public', table: 'contenido' }, load).subscribe();
         const off = authS.add(load);
