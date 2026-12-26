@@ -146,12 +146,14 @@
   /* Lo que se publica en las otras webs: noticias y fechas del launcher (app_state) y de la web hermana (contenido). */
   async function compartidos(sb) {
     const otro = SITE === 'er' ? 'wg' : 'er', nomOtro = otro === 'er' ? 'Eternal Reapers' : 'Comunidad Wargames';
+    /* Las imágenes con ruta corta (img/…) viven en la web de origen */
+    const casa = otro === 'er' ? 'https://eternalguild.netlify.app/' : 'https://cwargames.netlify.app/', imgDe = (u) => (/^(\.?\/)?img\//.test(u || '') ? casa + u.replace(/^\.?\//, '') : u || '');
     const [posts, est, web] = await Promise.all([
       postsDelLauncher(sb),
       sb.from('app_state').select('sch:state->c->schedule,ag:state->>activeGuild,ce:state->customEvents,ee:state->g->eternal->customEvents,ea:state->g->arequipa->customEvents').eq('id', 'global').maybeSingle().then((r) => { if (r.error) throw r.error; return r.data || {}; }),
       sb.from('contenido').select('*').eq('sitio', otro).eq('estado', 'publicado').in('tipo', ['post', 'evento']).then((r) => { if (r.error) throw r.error; return r.data || []; })
     ]);
-    const out = posts.concat(web.map((r) => Object.assign({}, r.datos || {}, { tipo: r.tipo, estado: r.estado, id: r.id })).map((i) => Object.assign(i, { id: otro + '-' + i.id, deLauncher: true, origen: nomOtro, destacado: false })));
+    const out = posts.concat(web.map((r) => Object.assign({}, r.datos || {}, { tipo: r.tipo, estado: r.estado, id: r.id })).map((i) => Object.assign(i, { id: otro + '-' + i.id, imagen: imgDe(i.imagen), deLauncher: true, origen: nomOtro, destacado: false })));
     const P2 = (n) => String(n).padStart(2, '0');
     const fechas = (L, quien) => (Array.isArray(L) ? L : []).forEach((e) => { if (e && e.name && /^\d{4}-\d{2}-\d{2}$/.test(e.date || '')) out.push({ id: 'lz-' + e.id, tipo: 'evento', estado: 'publicado', titulo: e.name, resumen: quien, inicio: e.date + 'T' + (/^\d{2}:\d{2}$/.test(e.time || '') ? e.time : '21:00'), juego: 'World of Warcraft', lugar: quien, fecha: e.date, marca: 'wargames', origen: quien, deLauncher: true }); });
     fechas(est.ag === 'arequipa' ? est.ee : est.ce || est.ee, 'Eternal Reapers');
