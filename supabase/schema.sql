@@ -220,7 +220,7 @@ begin
   if sitio = 'er' then
     insert into public.registros (sitio, col, id, owner, datos)
     values ('er', 'datos', 'roster', null, jsonb_build_object('lista', lista, 'ts', ahora, 'gremio', left(coalesce(gremio, ''), 40), 'fuente', 'WG Sync'))
-    on conflict (sitio, col, id) do update set datos = excluded.datos, creado = now();
+    on conflict on constraint registros_pkey do update set datos = excluded.datos, creado = now();
     return jsonb_array_length(lista);
   end if;
   update public.contenido c
@@ -254,7 +254,7 @@ begin
     from jsonb_array_elements(banco->'pestanas') t;
   insert into public.registros (sitio, col, id, owner, datos)
   values ('er', 'datos', 'banco', null, banco || jsonb_build_object('ts', (extract(epoch from now()) * 1000)::bigint, 'gremio', left(coalesce(gremio, ''), 40), 'fuente', 'WG Sync'))
-  on conflict (sitio, col, id) do update set datos = excluded.datos, creado = now();
+  on conflict on constraint registros_pkey do update set datos = excluded.datos, creado = now();
   return distintos;
 end $$;
 revoke all on function public.sincronizar_banco(text, jsonb, text, text) from public;
