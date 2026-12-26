@@ -97,13 +97,18 @@
     const m = $('mod'); m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-x]')) closeModal(); });
     const f = m.querySelector('input,select,textarea,button:not([data-x])'); setTimeout(() => (f || m.querySelector('[data-x]')).focus(), 30);
   }
-  function closeModal() { $('modalRoot').innerHTML = ''; if (lastFocus) try { lastFocus.focus(); } catch (e) {} }
+  function closeModal() { $('modalRoot').innerHTML = ''; if (location.hash.startsWith('#ver-')) history.replaceState(null, '', '#noticias'); if (lastFocus) try { lastFocus.focus(); } catch (e) {} }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('mod')) closeModal(); });
 
   function openPost(id) {
     const p = S.items.find((i) => i.id === id); if (!p) return; const img = safeImg(p.imagen);
-    modal(`${img ? `<img src="${esc(img)}" alt="" style="width:100%;border-radius:10px;margin-bottom:14px">` : ''}<time style="font-family:var(--mono);color:var(--soul);font-size:13px">${esc(fdate(p.fecha))}</time><h2>${esc(p.titulo)}</h2><div class="prose">${md(p.cuerpo || p.resumen)}</div>`);
+    modal(`${img ? `<img src="${esc(img)}" alt="" style="width:100%;border-radius:10px;margin-bottom:14px">` : ''}<time style="font-family:var(--mono);color:var(--soul);font-size:13px">${esc(fdate(p.fecha))}</time><h2>${esc(p.titulo)}</h2><div class="prose">${md(p.cuerpo || p.resumen)}</div>${p.deLauncher && safeLink(p.verEn) ? `<p style="margin-top:18px"><a class="btn" href="${esc(safeLink(p.verEn))}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i>Ver la noticia en ${esc(p.origen)}</a></p>` : ''}`);
+    history.replaceState(null, '', '#ver-' + id);
   }
+  // Enlace directo a una noticia: #ver-identificador
+  let porAbrir = true;
+  function abrirEnlace() { const h = location.hash; if (!h.startsWith('#ver-')) { porAbrir = false; return; } const id = decodeURIComponent(h.slice(5)); if (S.items.some((i) => i.id === id && i.tipo === 'post' && i.estado === 'publicado')) { porAbrir = false; openPost(id); } }
+  addEventListener('hashchange', abrirEnlace);
 
   function openApply() {
     if (!S.me) { modal(`<h2>Postular a Eternal Reapers</h2><p style="color:var(--mute)">${B.canLogin ? 'Ingresa con tu cuenta para enviar tu postulación.' : 'Esta página no pudo identificar tu cuenta. Pide al Guild Master que te dé acceso para participar.'}</p>${B.canLogin ? '<div class="fld"><label for="lgN">Tu nombre o personaje</label><input id="lgN" autocomplete="nickname"></div><div class="fld"><label for="lgE">Correo</label><input id="lgE" type="email" autocomplete="email"></div><div class="fld"><label for="lgP">Contraseña</label><input id="lgP" type="password" autocomplete="current-password"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn soul" id="lgIn">Ingresar</button><button class="btn" id="lgUp">Crear cuenta</button></div>' : ''}`);
@@ -235,7 +240,7 @@
     try { await B.init(); } catch (e) { console.warn(e); }
     B.onAuth((m) => { S.me = m; render(); watchApps(); });
     B.watchSite((s) => { if (s && Object.keys(s).length) S.site = s; render(); });
-    B.watchItems((it) => { if (Array.isArray(it)) S.items = it; render(); if (ptab === 'noticias' && !$('nT') || ptab === 'fechas' && $('evT') && !$('evT').value) drawPanel(); });
+    B.watchItems((it) => { if (Array.isArray(it)) S.items = it; render(); if (porAbrir) abrirEnlace(); if (ptab === 'noticias' && !$('nT') || ptab === 'fechas' && $('evT') && !$('evT').value) drawPanel(); });
     B.watchCol('datos', (rows) => { const r = rows.find((x) => x.id === 'roster'); if (r && Array.isArray(r.lista)) { S.roster = r; render(); } });
   })();
 })();

@@ -138,7 +138,7 @@
       const { data, error } = await sb.from('app_state').select('blog:state->c->blog').eq('id', 'global').maybeSingle(); if (error) throw error;
       const quiero = SITE === 'er' ? ['all', 'eternal'] : ['all', 'eternal', 'wargames', 'soulreapers', 'pathwatch', 'arequipa'];
       return ((data && data.blog) || []).filter((p) => p && p._id && p.title && !p.draft && !p.hidden && quiero.includes(p.com || 'all')).map((p) => ({
-        id: 'lz-' + p._id, tipo: 'post', estado: 'publicado', titulo: p.title, resumen: p.excerpt || '', categoria: p.tag || 'Noticias', imagen: img7(p.cover), fecha: String(p.date || '').slice(0, 10), destacado: false, marca: p.com === 'pathwatch' ? 'pathwatch' : 'wargames', deLauncher: true,
+        id: 'lz-' + p._id, verEn: LAUNCHER + '#' + (p.com === 'eternal' ? 'eternal-noticias-' : 'wargames-novedades-') + p._id, origen: 'el launcher', tipo: 'post', estado: 'publicado', titulo: p.title, resumen: p.excerpt || '', categoria: p.tag || 'Noticias', imagen: img7(p.cover), fecha: String(p.date || '').slice(0, 10), destacado: false, marca: p.com === 'pathwatch' ? 'pathwatch' : 'wargames', deLauncher: true,
         cuerpo: textoDe(p.html) + (p.video && /^[\w-]{11}$/.test(p.video) ? '\n\n[Ver el video en YouTube](https://www.youtube.com/watch?v=' + p.video + ')' : '') }));
     }
   }
@@ -153,7 +153,7 @@
       sb.from('app_state').select('sch:state->c->schedule,ag:state->>activeGuild,ce:state->customEvents,ee:state->g->eternal->customEvents,ea:state->g->arequipa->customEvents').eq('id', 'global').maybeSingle().then((r) => { if (r.error) throw r.error; return r.data || {}; }),
       sb.from('contenido').select('*').eq('sitio', otro).eq('estado', 'publicado').in('tipo', ['post', 'evento']).then((r) => { if (r.error) throw r.error; return r.data || []; })
     ]);
-    const out = posts.concat(web.map((r) => Object.assign({}, r.datos || {}, { tipo: r.tipo, estado: r.estado, id: r.id })).map((i) => Object.assign(i, { id: otro + '-' + i.id, imagen: imgDe(i.imagen), deLauncher: true, origen: nomOtro, destacado: false })));
+    const out = posts.concat(web.map((r) => Object.assign({}, r.datos || {}, { tipo: r.tipo, estado: r.estado, id: r.id })).map((i) => Object.assign(i, { verEn: casa + '#ver-' + i.id, id: otro + '-' + i.id, imagen: imgDe(i.imagen), deLauncher: true, origen: nomOtro, destacado: false })));
     const P2 = (n) => String(n).padStart(2, '0');
     const fechas = (L, quien) => (Array.isArray(L) ? L : []).forEach((e) => { if (e && e.name && /^\d{4}-\d{2}-\d{2}$/.test(e.date || '')) out.push({ id: 'lz-' + e.id, tipo: 'evento', estado: 'publicado', titulo: e.name, resumen: quien, inicio: e.date + 'T' + (/^\d{2}:\d{2}$/.test(e.time || '') ? e.time : '21:00'), juego: 'World of Warcraft', lugar: quien, fecha: e.date, marca: 'wargames', origen: quien, deLauncher: true }); });
     fechas(est.ag === 'arequipa' ? est.ee : est.ce || est.ee, 'Eternal Reapers');
