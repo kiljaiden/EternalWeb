@@ -136,11 +136,35 @@
   async function postsDelLauncher(sb) {
     try {
       const { data } = await sb.from('app_state').select('blog:state->c->blog').eq('id', 'global').maybeSingle();
-      const quiero = SITE === 'er' ? ['all', 'eternal'] : ['all', 'wargames', 'soulreapers', 'pathwatch', 'arequipa'];
+      const quiero = SITE === 'er' ? ['all', 'eternal'] : ['all', 'eternal', 'wargames', 'soulreapers', 'pathwatch', 'arequipa'];
       return ((data && data.blog) || []).filter((p) => p && p._id && p.title && !p.draft && !p.hidden && quiero.includes(p.com || 'all')).map((p) => ({
         id: 'lz-' + p._id, tipo: 'post', estado: 'publicado', titulo: p.title, resumen: p.excerpt || '', categoria: p.tag || 'Noticias', imagen: img7(p.cover), fecha: String(p.date || '').slice(0, 10), destacado: false, marca: p.com === 'pathwatch' ? 'pathwatch' : 'wargames', deLauncher: true,
         cuerpo: textoDe(p.html) + (p.video && /^[\w-]{11}$/.test(p.video) ? '\n\n[Ver el video en YouTube](https://www.youtube.com/watch?v=' + p.video + ')' : '') }));
     } catch (e) { return []; }
+  }
+
+  /* Lo que se publica en las otras webs: noticias y fechas del launcher (app_state) y de la web hermana (contenido). */
+  async function compartidos(sb) {
+    const otro = SITE === 'er' ? 'wg' : 'er', nomOtro = otro === 'er' ? 'Eternal Reapers' : 'Comunidad Wargames';
+    const [posts, est, web] = await Promise.all([
+      postsDelLauncher(sb),
+      sb.from('app_state').select('sch:state->c->schedule,ag:state->>activeGuild,ce:state->customEvents,ee:state->g->eternal->customEvents,ea:state->g->arequipa->customEvents').eq('id', 'global').maybeSingle().then((r) => r.data || {}, () => ({})),
+      sb.from('contenido').select('*').eq('sitio', otro).eq('estado', 'publicado').in('tipo', ['post', 'evento']).then((r) => r.data || [], () => [])
+    ]);
+    const out = posts.concat(web.map((r) => Object.assign({}, r.datos || {}, { tipo: r.tipo, estado: r.estado, id: r.id })).map((i) => Object.assign(i, { id: otro + '-' + i.id, deLauncher: true, origen: nomOtro, destacado: false })));
+    const P2 = (n) => String(n).padStart(2, '0');
+    const fechas = (L, quien) => (Array.isArray(L) ? L : []).forEach((e) => { if (e && e.name && /^\d{4}-\d{2}-\d{2}$/.test(e.date || '')) out.push({ id: 'lz-' + e.id, tipo: 'evento', estado: 'publicado', titulo: e.name, resumen: quien, inicio: e.date + 'T' + (/^\d{2}:\d{2}$/.test(e.time || '') ? e.time : '21:00'), juego: 'World of Warcraft', lugar: quien, fecha: e.date, marca: 'wargames', origen: quien, deLauncher: true }); });
+    fechas(est.ag === 'arequipa' ? est.ee : est.ce || est.ee, 'Eternal Reapers');
+    if (SITE === 'wg') fechas(est.ag === 'arequipa' ? est.ce : est.ea, 'Comunidad Arequipa');
+    /* Horario semanal del launcher: hora del servidor, 5 horas por delante de Perú; el día ya es el de Perú */
+    const sch = (Array.isArray(est.sch) ? est.sch : []).filter((s) => s && s.raid && Array.isArray(s.runs));
+    const aPeru = (h) => { const m = /^(\d{1,2}):(\d{2})$/.exec(h); if (!m) return null; const t = (+m[1] * 60 + +m[2] - 300 + 1440) % 1440; return P2(Math.floor(t / 60)) + ':' + P2(t % 60); };
+    if (SITE === 'er' && sch.length) out.push({ id: 'lz-horario', tipo: 'horario', estado: 'publicado', deLauncher: true, texto: sch.flatMap((s) => s.runs.map(aPeru).filter(Boolean).sort().map((h) => [s.day, h, s.raid].map((x) => String(x || '').replace(/[|\n]/g, ' ')).join(' | '))).join('\n') });
+    if (SITE === 'wg') {
+      const R = []; for (let k = 0; k < 8; k++) { const d = new Date(Date.now() - 5 * 3600e3 + k * 864e5), dia = d.toISOString().slice(0, 10); sch.filter((s) => +s.d === d.getUTCDay()).forEach((s) => s.runs.map(aPeru).filter(Boolean).forEach((h) => { if (Date.parse(dia + 'T' + h + ':00-05:00') > Date.now()) R.push({ id: 'raid-' + dia + '-' + h.replace(':', ''), tipo: 'evento', estado: 'publicado', titulo: s.raid, resumen: 'Banda de Eternal Reapers', inicio: dia + 'T' + h, juego: 'World of Warcraft', lugar: 'Eternal Reapers', enlace: 'https://eternalguild.netlify.app/#bandas', fecha: dia, marca: 'wargames', origen: 'Eternal Reapers', deLauncher: true }); })); }
+      out.push(...R.sort((a, b) => a.inicio.localeCompare(b.inicio)).slice(0, 4));
+    }
+    return out;
   }
 
   /* ---------- Supabase (tu web publicada) ---------- */
@@ -182,11 +206,12 @@
       canDiscord: true,
       async signInDiscord() { const back = location.origin + location.pathname; const { error } = await sb.auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: back, scopes: 'identify email' } }); if (error) throw error; },
       watchItems(f, err) {
-        const load = async () => { const { data, error } = await sb.from('contenido').select('*').eq('sitio', SITE); if (error) { err && err(error); return; } const propios = data.map(row2item); f(propios); const del = await postsDelLauncher(sb); if (del.length) f(propios.concat(del)); };
-        load();
+        let fuera = [];
+        const load = async () => { const { data, error } = await sb.from('contenido').select('*').eq('sitio', SITE); if (error) { err && err(error); return; } const propios = data.map(row2item); f(propios.concat(fuera)); try { fuera = await compartidos(sb); f(propios.concat(fuera)); } catch (e) { /* sin conexión con las otras webs: se queda lo propio */ } };
+        load(); const reloj = setInterval(() => { if (!document.hidden) load(); }, 120000);
         const ch = sb.channel('contenido-cambios').on('postgres_changes', { event: '*', schema: 'public', table: 'contenido' }, load).subscribe();
         const off = authS.add(load);
-        return () => { sb.removeChannel(ch); off(); };
+        return () => { clearInterval(reloj); sb.removeChannel(ch); off(); };
       },
       watchSite(f) {
         const load = async () => { const { data } = await sb.from('ajustes').select('datos').eq('sitio', SITE).eq('clave', 'sitio').maybeSingle(); f((data && data.datos) || {}); };

@@ -303,8 +303,34 @@
     }
   })();
 
+  /* ---------- Noticias y fechas publicadas en las otras dos webs ---------- */
+  const WEBS = { wg: ['Comunidad Wargames', 'https://cwargames.netlify.app/'], er: ['Eternal Reapers', 'https://eternalguild.netlify.app/'] };
+  let WEB_POSTS = []; window.WEB_FECHAS = [];
+  async function leerWebs() {
+    if (!DB.client) return false;
+    try {
+      const { data, error } = await DB.client.from('contenido').select('sitio,id,tipo,datos').in('sitio', ['wg', 'er']).in('tipo', ['post', 'evento']).eq('estado', 'publicado');
+      if (error || !data) return true;
+      const antes = JSON.stringify([WEB_POSTS, window.WEB_FECHAS]);
+      WEB_POSTS = data.filter((x) => x.tipo === 'post').map((x) => ({ s: x.sitio, t: x.datos.titulo, r: x.datos.resumen, c: x.datos.categoria, f: String(x.datos.fecha || '').slice(0, 10) })).sort((a, b) => b.f.localeCompare(a.f));
+      window.WEB_FECHAS = data.filter((x) => x.tipo === 'evento' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(x.datos.inicio || '')).map((x) => ({ id: x.sitio + x.id, date: x.datos.inicio.slice(0, 10), time: x.datos.inicio.slice(11, 16), name: x.datos.titulo, web: true }));
+      if (antes !== JSON.stringify([WEB_POSTS, window.WEB_FECHAS]) && !['INPUT', 'TEXTAREA', 'SELECT'].includes((document.activeElement || {}).tagName) && /inicio|novedades|blog|noticias|calendario/.test(route.ch)) render();
+    } catch (e) { /* se reintenta en la siguiente vuelta */ }
+    return true;
+  }
+  (async function arranca(n) { if (!(await leerWebs()) && n < 20) setTimeout(() => arranca(n + 1), 700); })(0);
+  setInterval(() => { if (!document.hidden) leerWebs(); }, 120000);
+  const _renderWebs = render;
+  render = function () {
+    const r = _renderWebs.apply(this, arguments);
+    const en = route.param ? null : route.com === 'wargames' && /^(inicio|novedades)$/.test(route.ch) ? ['wg', 'er'] : route.com === 'eternal' && /^(inicio|blog|noticias)$/.test(route.ch) ? ['er'] : null;
+    const L = en ? WEB_POSTS.filter((p) => en.includes(p.s)).slice(0, 6) : [], v = document.querySelector('#view');
+    if (v && L.length && !v.querySelector('.web-news')) v.insertAdjacentHTML('beforeend', `<div class="web-news"><div class="sec-title">Noticias de las webs</div><div class="grid g3">${L.map((p) => `<a class="card hov" href="${WEBS[p.s][1]}#${p.s === 'er' ? 'noticias' : 'blog'}" target="_blank" rel="noopener" style="display:block;color:inherit;text-decoration:none"><span class="tag">${esc(WEBS[p.s][0])}</span><h3>${esc(p.t)}</h3><p>${esc(p.r || '')}</p><div class="muted small" style="margin-top:8px">${p.f ? fmtDate(p.f) : ''}</div></a>`).join('')}</div></div>`);
+    return r;
+  };
+
   /* ---------- Dashboard: resumen con datos reales y a qué web llega cada publicación ---------- */
-  const DESTINOS = { all: ['Launcher', 'Comunidad Wargames', 'Eternal Reapers'], eternal: ['Launcher', 'Eternal Reapers'], wargames: ['Launcher', 'Comunidad Wargames'], pathwatch: ['Launcher', 'Comunidad Wargames'], soulreapers: ['Launcher', 'Comunidad Wargames'], arequipa: ['Launcher', 'Comunidad Wargames'] };
+  const DESTINOS = { all: ['Launcher', 'Comunidad Wargames', 'Eternal Reapers'], eternal: ['Launcher', 'Comunidad Wargames', 'Eternal Reapers'], wargames: ['Launcher', 'Comunidad Wargames'], pathwatch: ['Launcher', 'Comunidad Wargames'], soulreapers: ['Launcher', 'Comunidad Wargames'], arequipa: ['Launcher', 'Comunidad Wargames'] };
   const COL_WEB = { Launcher: '#148eff', 'Comunidad Wargames': '#e5484d', 'Eternal Reapers': '#f8b700' };
   const chipsWeb = (com) => (DESTINOS[com || 'all'] || ['Launcher']).map((w) => `<span class="dw" style="--c:${COL_WEB[w]}">${w}</span>`).join('');
   VIEWS.dash = function (el) {
@@ -337,7 +363,7 @@
     <div class="dgrid">
       <div class="card c8"><div class="chart-t">Tus publicaciones y dónde salen</div><div class="chart-s">La comunidad que eliges al publicar decide en qué webs aparece</div>
         ${posts.map((p) => `<div class="dp"><div class="meta"><b>${esc(p.title)}</b><small>${esc(p.tag || 'Noticias')} · ${fmtDate(p.date)}</small></div><div class="dws">${chipsWeb(p.com)}</div><button class="icon-btn" data-editpost="${esc(p._id)}" title="Editar" aria-label="Editar ${esc(p.title)}">${ic('cog')}</button></div>`).join('') || '<div class="empty" style="padding:20px">Todavía no hay publicaciones.</div>'}
-        <div class="dnota"><b>«Todas»</b> sale en las tres webs. <b>Eternal Reapers</b> sale en el launcher y en la web de la hermandad. <b>El resto</b> sale en el launcher y en Comunidad Wargames.</div></div>
+        <div class="dnota"><b>«Todas»</b> y <b>Eternal Reapers</b> salen en las tres webs. <b>El resto</b> sale en el launcher y en Comunidad Wargames. Las noticias y fechas que publiques en cualquiera de las webs también llegan aquí.</div></div>
       <div class="card c4"><div class="chart-t">Pendientes de revisión</div><div class="chart-s">Aprueba sin salir de aquí</div>
         ${[...pA.map((a) => ['app', a.id, a.char, `Postulación · ${(CLASSES[a.cls] || {}).n || ''} ${a.spec || ''} · GS ${a.gs || '—'}`]), ...pB.map((b) => ['bank', b.id, b.user, `Banco · ${b.qty}× ${b.detail}`])].map(([t, id, n, s]) => `<div class="dp"><div class="meta"><b>${esc(n)}</b><small>${esc(s)}</small></div><button class="icon-btn" style="color:var(--ok)" data-qa="${t}|${esc(id)}|ok" title="Aprobar" aria-label="Aprobar">${ic('check')}</button><button class="icon-btn" style="color:var(--bad)" data-qa="${t}|${esc(id)}|no" title="Rechazar" aria-label="Rechazar">${ic('x')}</button></div>`).join('') || '<div class="empty" style="padding:20px">Nada pendiente</div>'}
         <div class="chart-t" style="margin-top:18px">Próximas raids</div>${prox.map((o) => `<div class="dp"><div class="meta"><b>${esc(o.s.raid)}</b><small>${cuando(o.inst)} (tu hora)</small></div></div>`).join('') || '<div class="empty" style="padding:20px">Sin horarios</div>'}</div>

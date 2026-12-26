@@ -56,8 +56,12 @@
     $('raids').innerHTML = raids.length ? raids.map(([n, p, d]) => { const m = String(p || '').match(/(\d+)\s*\/\s*(\d+)/); const a = m ? +m[1] : 0, b = m ? +m[2] : 0; const pc = b ? Math.round(a / b * 100) : 0;
       return `<article class="raid ${b && a >= b ? 'done' : ''}"><h3>${esc(n)}</h3><span class="diff">${esc(d || '')}</span><div class="num">${m ? `${a}<small>/${b}</small>` : esc(p || '')}</div>${b ? `<div class="bar" role="img" aria-label="${pc}%"><i style="width:${pc}%"></i></div>` : ''}</article>`; }).join('') : '<div class="empty">El progreso de bandas aún no está cargado.</div>';
     const DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
-    const sch = lines(s.horario); const today = (new Date().getDay() + 6) % 7;
+    const hz = S.items.find((i) => i.tipo === 'horario'); const sch = lines(hz ? hz.texto : s.horario); const today = (new Date().getDay() + 6) % 7;
     $('week').innerHTML = DAYS.map((d, i) => { const sl = sch.filter((x) => norm(x[0]).slice(0, 3) === norm(d).slice(0, 3)); return `<div class="day ${sl.length ? 'on' : ''} ${i === today ? 'today' : ''}"><h4>${d}</h4>${sl.map((x) => `<div class="slot"><b>${esc(x[1] || '')}</b><span>${esc(x[2] || '')}</span></div>`).join('') || '<span style="color:var(--dim);font-size:13px">Libre</span>'}</div>`; }).join('');
+
+    // Próximas fechas (de esta web, del launcher y de Comunidad Wargames)
+    const evT = (i) => Date.parse(String(i.inicio || '') + ':00-05:00'); const evs = S.items.filter((i) => i.tipo === 'evento' && i.estado === 'publicado' && evT(i) > Date.now() - 3 * 3600e3).sort((a, b) => evT(a) - evT(b)).slice(0, 9);
+    $('fechas').innerHTML = evs.length ? evs.map((i) => `<div class="day on"><h4>${esc(new Date(evT(i)).toLocaleDateString('es-PE', { timeZone: 'America/Lima', weekday: 'short', day: 'numeric', month: 'short' }))}</h4><div class="slot"><b>${esc(String(i.inicio).slice(11, 16))}</b><span>${esc(i.titulo)}</span>${i.origen && i.origen !== 'Eternal Reapers' ? `<small style="color:var(--dim)">${esc(i.origen)}</small>` : ''}</div></div>`).join('') : '<div class="empty">No hay fechas especiales programadas.</div>';
 
     // Liderazgo
     const lead = L.filter((x) => x.ri <= 1).sort((a, b) => a.ri - b.ri || b.o - a.o || a.n.localeCompare(b.n));
@@ -130,13 +134,13 @@
   let ptab = 'textos';
   const F = {
     textos: [['lema', 'Lema', 'text'], ['reino', 'Reino', 'text', 'Ej.: Bennu · UltimoWoW'], ['version', 'Versión del juego', 'text'], ['faccion', 'Facción', 'text', 'Opcional'], ['mensaje', 'Mensaje del Guild Master', 'area'], ['sobre', 'Texto del pie de página', 'area'], ['discord', 'Invitación de Discord', 'text', 'Enlace https'], ['enlaceWargames', 'Enlace a Comunidad Wargames', 'text'], ['aviso', 'Aviso arriba de la página', 'text', 'Déjalo vacío para ocultarlo']],
-    bandas: [['bandas', 'Progreso de bandas', 'area', 'Una banda por línea: Nombre | 8/12 | Dificultad'], ['horario', 'Horario semanal', 'area', 'Una por línea: Día | Hora | Qué se hace. Ej.: Miércoles | 21:00 | ICC 25']],
+    bandas: [['bandas', 'Progreso de bandas', 'area', 'Una banda por línea: Nombre | 8/12 | Dificultad']],
     reclutamiento: [['reclutamiento', 'Clases que buscan', 'area', 'Una por línea: Clase | Alta, Media, Baja o Cerrado | Roles'], ['requisitos', 'Requisitos', 'area', 'Puedes usar listas con guiones'], ['rangos', 'Descripción de rangos', 'area', 'Una por línea: Rango | Descripción (el nombre igual que en el juego)']],
     codigo: [['codigo', 'Código de la hermandad', 'area', 'Usa ## para títulos y > para notas']]
   };
   function openPanel() {
     if (!isAdmin()) return;
-    const tabs = [['textos', 'Textos'], ['bandas', 'Bandas y horario'], ['reclutamiento', 'Reclutamiento y rangos'], ['codigo', 'Código'], ['noticias', 'Noticias'], ['roster', 'Roster'], ['postulaciones', `Postulaciones${S.apps.filter((a) => a.estado === 'pendiente').length ? ' (' + S.apps.filter((a) => a.estado === 'pendiente').length + ')' : ''}`]];
+    const tabs = [['textos', 'Textos'], ['bandas', 'Progreso de bandas'], ['fechas', 'Fechas'], ['reclutamiento', 'Reclutamiento y rangos'], ['codigo', 'Código'], ['noticias', 'Noticias'], ['roster', 'Roster'], ['postulaciones', `Postulaciones${S.apps.filter((a) => a.estado === 'pendiente').length ? ' (' + S.apps.filter((a) => a.estado === 'pendiente').length + ')' : ''}`]];
     modal(`<h2>Panel de Eternal Reapers</h2><div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button role="tab" data-pt="${k}" aria-selected="${k === ptab}">${n}</button>`).join('')}</div><div id="pBody"></div>`, true);
     document.querySelectorAll('[data-pt]').forEach((b) => b.onclick = () => { ptab = b.dataset.pt; document.querySelectorAll('[data-pt]').forEach((x) => x.setAttribute('aria-selected', String(x === b))); drawPanel(); });
     drawPanel();
@@ -155,6 +159,13 @@
       el.innerHTML = `<button class="btn soul" data-ned=""><i class="fa-solid fa-plus"></i>Nueva noticia</button><div class="list" style="margin-top:14px">${all.map((p) => `<div class="li"><div><b>${esc(p.titulo)}</b><br><small>${esc(fdate(p.fecha))} · ${p.estado === 'publicado' ? 'Publicada' : 'Borrador'}</small></div><div style="display:flex;gap:6px"><button class="btn sm" data-ned="${esc(p.id)}">Editar</button><button class="btn sm danger" data-ndel="${esc(p.id)}">Borrar</button></div></div>`).join('') || '<div class="empty">No hay noticias.</div>'}</div>`;
       el.querySelectorAll('[data-ned]').forEach((b) => b.onclick = () => editPost(b.dataset.ned));
       el.querySelectorAll('[data-ndel]').forEach((b) => b.onclick = async () => { if (!confirm('¿Borrar esta noticia?')) return; await B.deleteItem(b.dataset.ndel); toast('Noticia borrada'); });
+    } else if (ptab === 'fechas') {
+      const all = S.items.filter((i) => i.tipo === 'evento').sort((a, b) => String(b.inicio).localeCompare(String(a.inicio)));
+      el.innerHTML = `<div class="note">Las fechas que agregues aquí también salen en Comunidad Wargames y en el calendario del launcher. El horario semanal de bandas se cambia en el <a href="https://comunidad-wargames.vercel.app/#admin-contenido-schedule" target="_blank" rel="noopener">launcher</a> y se actualiza solo en las tres webs.</div>
+        <div class="fld"><label for="evT">Qué se hace</label><input id="evT" placeholder="Ej.: Halion 25 heroico"></div><div class="row2"><div class="fld"><label for="evI">Fecha y hora (Perú)</label><input id="evI" type="datetime-local"></div><div class="fld"><label for="evR">Detalle</label><input id="evR" placeholder="Opcional"></div></div>
+        <button class="btn soul" id="evS"><i class="fa-solid fa-plus"></i>Agregar fecha</button><div class="list" style="margin-top:14px">${all.map((i) => `<div class="li"><div><b>${esc(i.titulo)}</b><br><small>${esc(String(i.inicio).replace('T', ' · '))}${i.deLauncher ? ' · viene de ' + esc(i.id.startsWith('lz-') ? 'el launcher' : i.origen) : ''}</small></div>${i.deLauncher ? '' : `<button class="btn sm danger" data-evd="${esc(i.id)}">Borrar</button>`}</div>`).join('') || '<div class="empty">No hay fechas.</div>'}</div>`;
+      $('evS').onclick = async () => { const t = $('evT').value.trim(), ini = $('evI').value.slice(0, 16); if (!t || !ini) { toast('Escribe qué se hace y elige la fecha'); return; } try { await B.saveItem({ id: uid('ev'), tipo: 'evento', estado: 'publicado', titulo: t, resumen: $('evR').value.trim(), inicio: ini, fecha: ini.slice(0, 10), juego: 'World of Warcraft', lugar: 'Eternal Reapers', marca: 'wargames' }); toast('Fecha agregada'); } catch (e) { toast('No se pudo guardar: ' + (e.message || 'error')); } };
+      el.querySelectorAll('[data-evd]').forEach((b) => b.onclick = async () => { if (!confirm('¿Borrar esta fecha?')) return; try { await B.deleteItem(b.dataset.evd); toast('Fecha borrada'); } catch (e) { toast('No se pudo borrar'); } });
     } else if (ptab === 'roster') {
       const r = ros();
       el.innerHTML = `<div class="note">Roster actual: <b>${(r.lista || []).length}</b> personajes de ${esc(r.gremio || '')} (${esc(r.reino || '')}), exportado el ${esc(fdate(r.ts))}.</div>
@@ -183,7 +194,7 @@
   function parseWGR(txt) {
     const ls = String(txt || '').trim().split(/\r?\n/).map((x) => x.trim()).filter(Boolean); if (!ls.length || !/^WGR1;/.test(ls[0])) return null;
     const h = ls[0].split(';'); const lista = [];
-    for (const l of ls.slice(1)) { const p = l.split(';'); if (p.length < 7 || !p[0]) continue; lista.push({ n: p[0].slice(0, 24), l: +p[1] || 0, c: p[2].slice(0, 30), r: p[3].slice(0, 30), ri: +p[4] || 0, o: p[5] === '1' ? 1 : 0, cf: p[6].slice(0, 16), rf: /^[A-Za-z]{2,16}$/.test(p[7] || '') ? p[7] : '' }); if (lista.length >= 1000) break; }
+    for (const l of ls.slice(1)) { const p = l.split(';'); if (p.length < 7 || !p[0]) continue; lista.push({ n: p[0].slice(0, 24), l: +p[1] || 0, c: p[2].slice(0, 30), r: p[3].slice(0, 30), ri: +p[4] || 0, o: p[5] === '1' ? 1 : 0, cf: p[6].slice(0, 16), rf: /^[A-Za-z]{2,16}$/.test(p[7] || '') ? p[7] : '', gs: /^\d{1,5}$/.test(p[8] || '') ? +p[8] : 0 }); if (lista.length >= 1000) break; }
     if (!lista.length) return null;
     const d = (h[3] || '').match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/);
     return { gremio: (h[1] || '').slice(0, 40), reino: (h[2] || '').slice(0, 40), ts: d ? Date.UTC(+d[1], +d[2] - 1, +d[3], +d[4] + 5, +d[5]) : Date.now(), lista };
@@ -224,7 +235,7 @@
     try { await B.init(); } catch (e) { console.warn(e); }
     B.onAuth((m) => { S.me = m; render(); watchApps(); });
     B.watchSite((s) => { if (s && Object.keys(s).length) S.site = s; render(); });
-    B.watchItems((it) => { if (Array.isArray(it)) S.items = it; render(); if (ptab === 'noticias') drawPanel(); });
+    B.watchItems((it) => { if (Array.isArray(it)) S.items = it; render(); if (ptab === 'noticias' && !$('nT') || ptab === 'fechas' && $('evT') && !$('evT').value) drawPanel(); });
     B.watchCol('datos', (rows) => { const r = rows.find((x) => x.id === 'roster'); if (r && Array.isArray(r.lista)) { S.roster = r; render(); } });
   })();
 })();

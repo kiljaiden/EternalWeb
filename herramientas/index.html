@@ -1619,6 +1619,7 @@ VIEWS.erNews = el => {
 function composeNews(){ openModal(`<div class="modal-h"><h3>Redactar noticia</h3></div><form class="modal-b" id="fNews"><div class="frow"><div class="field"><label>Etiqueta</label><input class="inp" id="nTag" value="Hermandad"></div></div><div class="field"><label>Título</label><input class="inp" id="nTitle" required></div><div class="field"><label>Contenido</label><textarea class="inp" id="nBody" required style="min-height:140px"></textarea></div><label class="small" style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="nPin"> Fijar arriba</label><button class="btn btn-gold">Publicar</button></form>`);
   $('#fNews').onsubmit=e=>{e.preventDefault(); S.news.unshift({id:uid(),tag:$('#nTag').value,title:$('#nTitle').value,content:esc($('#nBody').value).replace(/\n/g,'<br>'),author:S.user.name,date:today(),pin:$('#nPin').checked}); save(); closeModal(); toast('📰 Noticia publicada'); pushFeed(`<b>${esc(S.user.name)}</b> publicó una noticia`); render(); }; }
 
+const fechasDe=d=>S.customEvents.concat(window.WEB_FECHAS||[]).filter(e=>e.date===d);
 VIEWS.calendar = el => {
   let ref=new Date(); ref.setDate(1);
   const draw=()=>{
@@ -1626,16 +1627,16 @@ VIEWS.calendar = el => {
     const cells=[]; for(let i=0;i<42;i++){ const d=new Date(start); d.setDate(start.getDate()+i); cells.push(d); }
     const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; const t=iso(new Date());
     $('#calM').textContent=ref.toLocaleDateString('es-PE',{month:'long',year:'numeric'});
-    $('#calG').innerHTML = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(d=>`<div class="dh">${d}</div>`).join('') + cells.map(d=>{ const s=SCHEDULE.find(x=>x.d===d.getDay()); const ce=S.customEvents.filter(e=>e.date===iso(d));
+    $('#calG').innerHTML = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(d=>`<div class="dh">${d}</div>`).join('') + cells.map(d=>{ const s=SCHEDULE.find(x=>x.d===d.getDay()); const ce=fechasDe(iso(d));
       return `<div class="cday ${d.getMonth()!==m?'other':''} ${iso(d)===t?'today':''}" data-day="${iso(d)}"><span class="n">${d.getDate()}</span>${s?`<div class="cev">${esc(s.raid.split(' ·')[0])}</div>`:''}${ce.map(e=>`<div class="cev custom">${esc(e.time)} ${esc(e.name)}</div>`).join('')}</div>`; }).join('');
   };
   el.innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><button class="btn btn-ghost btn-sm" id="calP">‹ Anterior</button><h3 id="calM" style="flex:1;text-align:center;font-family:Cinzel;font-size:20px;text-transform:capitalize"></h3><button class="btn btn-ghost btn-sm" id="calN">Siguiente ›</button></div><div class="cal" id="calG"></div><p class="muted small" style="margin-top:12px"><span class="cev" style="display:inline-block">Raid semanal</span> <span class="cev custom" style="display:inline-block">Evento creado</span> · Haz clic en un día para ver o crear eventos.</p>`;
   draw();
   $('#calP').onclick=()=>{ref.setMonth(ref.getMonth()-1);draw();}; $('#calN').onclick=()=>{ref.setMonth(ref.getMonth()+1);draw();};
-  $('#calG').onclick=e=>{ const c=e.target.closest('[data-day]'); if(!c) return; const day=c.dataset.day; const d=new Date(day+'T12:00:00'); const s=SCHEDULE.find(x=>x.d===d.getDay()); const ce=S.customEvents.filter(x=>x.date===day);
+  $('#calG').onclick=e=>{ const c=e.target.closest('[data-day]'); if(!c) return; const day=c.dataset.day; const d=new Date(day+'T12:00:00'); const s=SCHEDULE.find(x=>x.d===d.getDay()); const ce=fechasDe(day);
     openModal(`<div class="modal-h"><h3 style="text-transform:capitalize">${d.toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'})}</h3></div><div class="modal-b">
     ${s?`<div class="card" style="padding:12px;margin-bottom:8px;display:flex;gap:12px;align-items:center"><div style="width:70px;height:40px;border-radius:4px;background:url(${s.img}) center/cover"></div><div><b>${s.raid}</b><div class="small muted">Hora server ${s.runs.join(' y ')}</div></div></div>`:''}
-    ${ce.map(x=>`<div class="card" style="padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center"><div><b>${esc(x.name)}</b><div class="small muted">${esc(x.time)}</div></div>${isOfficer()?`<button class="btn btn-red btn-sm" data-delev="${x.id}">${ic('trash')}</button>`:''}</div>`).join('')}
+    ${ce.map(x=>`<div class="card" style="padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center"><div><b>${esc(x.name)}</b><div class="small muted">${esc(x.time)}</div></div>${isOfficer()&&!x.web?`<button class="btn btn-red btn-sm" data-delev="${x.id}">${ic('trash')}</button>`:''}</div>`).join('')}
     ${!s&&!ce.length?'<p class="muted">Sin eventos este día.</p>':''}
     ${isOfficer()?`<form id="fEv" style="margin-top:14px"><div class="frow"><div class="field"><label>Nombre del evento</label><input class="inp" id="evN" required placeholder="Ej: Halion 25H"></div><div class="field"><label>Hora</label><input class="inp" id="evT" type="time" value="21:00"></div></div><button class="btn btn-gold btn-sm">${ic('plus')} Programar evento</button></form>`:'<p class="muted small" style="margin-top:12px">Solo los oficiales pueden programar eventos.</p>'}</div>`);
     const f=$('#fEv'); if(f) f.onsubmit=ev=>{ev.preventDefault(); S.customEvents.push({id:uid(),date:day,name:$('#evN').value,time:$('#evT').value}); save(); closeModal(); toast('📅 Evento programado'); draw();};
