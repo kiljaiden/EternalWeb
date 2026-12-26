@@ -340,8 +340,14 @@
     const r = _renderWebs.apply(this, arguments);
     const en = route.param ? null : route.com === 'wargames' && /^(inicio|novedades)$/.test(route.ch) ? ['wg', 'er'] : route.com === 'eternal' && /^(inicio|blog|noticias)$/.test(route.ch) ? ['er', 'wg'] : null;
     const L = en ? WEB_POSTS.filter((p) => en.includes(p.s)).slice(0, 6) : [], v = document.querySelector('#view');
-    const h = v && v.querySelector('.hero');
-    if (v && L.length && !v.querySelector('.web-news')) (h || v).insertAdjacentHTML(h ? 'afterend' : 'afterbegin', `<div class="web-news" style="margin-bottom:28px"><div class="sec-title">Noticias de las webs</div><div class="grid g3">${L.map((p) => `<a class="card hov" href="${esc(notaUrl(p))}" data-webnota="${esc(p.s + ':' + p.id)}" style="display:block;color:inherit;text-decoration:none">${p.i ? `<img src="${esc(p.i)}" alt="" loading="lazy" onerror="this.nextElementSibling.style.display='flex';this.remove()" style="display:block;width:100%;height:150px;object-fit:cover;border-radius:6px;margin-bottom:12px">` : ''}<div style="display:${p.i ? 'none' : 'flex'};height:150px;align-items:center;justify-content:center;border-radius:6px;margin-bottom:12px;background:radial-gradient(circle,#24384a,#141c26)"><img src="${p.s === 'er' ? 'https://eternalguild.netlify.app/img/escudo.png' : 'https://cwargames.netlify.app/img/wargames-plano.jpg'}" alt="" style="height:110px"></div><span class="tag">${esc(WEBS[p.s][0])}</span><h3>${esc(p.t)}</h3><p>${esc(p.r || '')}</p><div class="muted small" style="margin-top:8px">${p.f ? fmtDate(p.f) : ''}</div></a>`).join('')}</div></div>`);
+    /* Debajo de la cabecera o del destacado; el blog se redibuja al buscar, y entonces se vuelve a poner. */
+    const pon = () => {
+    if (!v || !L.length || v.querySelector('.web-news')) return;
+    const h = v.querySelector('.hero') || v.querySelector('.feat');
+    (h || v).insertAdjacentHTML(h ? 'afterend' : 'afterbegin', `<div class="web-news" style="margin:24px 0 28px"><div class="sec-title">Noticias de las webs</div><div class="grid g3">${L.map((p) => `<a class="card hov" href="${esc(notaUrl(p))}" data-webnota="${esc(p.s + ':' + p.id)}" style="display:block;color:inherit;text-decoration:none">${p.i ? `<img src="${esc(p.i)}" alt="" loading="lazy" onerror="this.nextElementSibling.style.display='flex';this.remove()" style="display:block;width:100%;height:150px;object-fit:cover;border-radius:6px;margin-bottom:12px">` : ''}<div style="display:${p.i ? 'none' : 'flex'};height:150px;align-items:center;justify-content:center;border-radius:6px;margin-bottom:12px;background:radial-gradient(circle,#24384a,#141c26)"><img src="${p.s === 'er' ? 'https://eternalguild.netlify.app/img/escudo.png' : 'https://cwargames.netlify.app/img/wargames-plano.jpg'}" alt="" style="height:110px"></div><span class="tag">${esc(WEBS[p.s][0])}</span><h3>${esc(p.t)}</h3><p>${esc(p.r || '')}</p><div class="muted small" style="margin-top:8px">${p.f ? fmtDate(p.f) : ''}</div></a>`).join('')}</div></div>`);
+    };
+    pon();
+    const blog = v && v.querySelector('#bOut'); if (blog && L.length) new MutationObserver(pon).observe(blog, { childList: true });
     return r;
   };
 
