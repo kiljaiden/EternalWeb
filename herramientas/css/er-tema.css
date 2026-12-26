@@ -1,0 +1,56 @@
+/* Herramientas con el diseño de la web de Eternal Reapers (gótico espectral) */
+body.er-tema{
+  --bg:#080b10;--bg2:#0f141c;--panel:#0f141c;--panel2:#151b25;--glass:rgba(15,20,28,.92);--glass2:rgba(21,27,37,.88);
+  --line:#2a3442;--line2:#38465a;--text:#ece7dc;--text2:#adb8c7;--muted:#8592a3;
+  --accent:#6fd6fb;--accent-rgb:111,214,251;--blue:#2fa6df;--blue2:#6fd6fb;--blueglow:rgba(111,214,251,.35);
+  --gold:#e9e2d0;--gold2:#f5efe0;--r:10px;--top:68px;--foot:0px;
+  --disp:'Cinzel',Georgia,serif;--body:'Manrope',system-ui,sans-serif;
+  background:#080b10;color:var(--text);font-family:var(--body)
+}
+body.er-tema::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 500px at 80% -10%,rgba(111,214,251,.07),transparent 60%),radial-gradient(700px 500px at -10% 40%,rgba(190,18,60,.06),transparent 60%);z-index:1}
+body.er-tema #ambient,body.er-tema .playbar,body.er-tema #tabs,body.er-tema .topbar>.brand,body.er-tema #btnSocial,body.er-tema #btnNotif{display:none!important}
+body.er-tema #app{grid-template-rows:var(--top) minmax(0,1fr)}
+body.er-tema h1,body.er-tema h2,body.er-tema h3{font-family:var(--disp);letter-spacing:.5px}
+body.er-tema #title{font-family:var(--disp);font-weight:700;font-size:28px}
+/* encabezado igual al de la web */
+body.er-tema .topbar{background:rgba(11,10,16,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:0 22px;gap:18px}
+.er-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);flex:none}
+.er-brand img{width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 1px var(--line),0 0 18px rgba(111,214,251,.35)}
+.er-brand span{display:flex;flex-direction:column;line-height:1.1}
+.er-brand b{font-family:var(--disp);font-size:17px;letter-spacing:1.5px}
+.er-brand small{color:var(--muted);font-size:12px}
+.er-nav{display:flex;gap:2px;margin-inline-start:auto;flex-wrap:nowrap;min-width:0;overflow:hidden}
+.er-nav a{color:var(--text2);text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px;white-space:nowrap}
+.er-nav a:hover,.er-nav a.on{color:var(--text);background:var(--panel2)}
+body.er-tema .top-actions{margin-left:0}
+body.er-tema .searchbox{border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-family:var(--body)}
+@media(max-width:1180px){.er-nav{display:none}body.er-tema .top-actions{margin-left:auto}}
+/* columnas */
+body.er-tema .sidebar,body.er-tema .friends{background:var(--panel);backdrop-filter:none;border-color:var(--line)}
+body.er-tema .side-head h2{font-family:var(--disp);font-size:18px}
+body.er-tema .crest{background:none;box-shadow:none}
+body.er-tema .crest img{width:46px;height:46px;border-radius:50%;box-shadow:0 0 0 1px var(--line),0 0 18px rgba(111,214,251,.35)}
+body.er-tema .cat{font-family:var(--disp);letter-spacing:1.5px;color:var(--muted)}
+body.er-tema .chan{font-family:var(--body);font-size:14.5px;border-radius:8px}
+body.er-tema .chan.active{background:var(--panel2);color:var(--text);border-left-color:var(--accent)}
+body.er-tema .content-head{background:none;border-bottom:1px solid var(--line)}
+/* tarjetas, botones y tablas */
+body.er-tema .card{background:var(--panel2);backdrop-filter:none;border:1px solid var(--line);border-radius:12px;box-shadow:none}
+body.er-tema .card.hov:hover,body.er-tema .card:hover{border-color:rgba(111,214,251,.45)}
+body.er-tema .btn{font-family:var(--body);text-transform:none;letter-spacing:0;font-size:15px;font-weight:600;border-radius:10px;min-height:42px;padding:0 16px}
+body.er-tema .btn-gold,body.er-tema .btn-blue,body.er-tema .btn-primary{background:linear-gradient(180deg,#8fe1ff,#2fa6df);color:#04131d;box-shadow:none;border:0}
+body.er-tema .btn-gold:hover,body.er-tema .btn-blue:hover{box-shadow:0 8px 24px -10px var(--accent);transform:translateY(-1px)}
+body.er-tema .btn-ghost{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+body.er-tema .btn-ghost:hover{border-color:var(--accent)}
+body.er-tema .tag{color:var(--accent);font-family:var(--body);letter-spacing:1.2px}
+body.er-tema .table-wrap{background:var(--panel2);border-color:var(--line);border-radius:12px}
+body.er-tema th{background:var(--panel);color:var(--muted);font-family:var(--body)}
+body.er-tema td{border-color:var(--line)}
+body.er-tema input,body.er-tema select,body.er-tema textarea{background:var(--panel);border-color:var(--line);border-radius:10px}
+body.er-tema .modal{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+body.er-tema .modal h2,body.er-tema .modal h3{font-family:var(--disp)}
+body.er-tema .hero{border-radius:14px;border-color:var(--line)}
+body.er-tema .countdown b,body.er-tema .countdown .n{color:var(--accent)}
+body.er-tema ::selection{background:rgba(111,214,251,.3)}
+body.er-tema a{color:inherit}
+body.er-tema .side-com{border-radius:10px}
