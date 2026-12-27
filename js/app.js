@@ -48,13 +48,13 @@
 
     // Mensaje del GM
     const gm = L.find((x) => x.ri === 0); const gc = gm ? R.claseOf(gm) : null;
-    $('gmBox').innerHTML = s.mensaje ? `<div class="seal" style="--cc:${gc ? gc.col : '#6fd6fb'}"><i class="fa-solid ${gc ? gc.ic : 'fa-crown'}"></i></div><div><blockquote>“${esc(s.mensaje)}”</blockquote><div class="who" style="--cc:${gc ? gc.col : '#6fd6fb'}">${gm ? `<b>${esc(gm.n)}</b> <span>· ${esc(gm.r)}</span>` : '<span>Liderazgo de Eternal Reapers</span>'}</div></div>` : '';
+    $('gmBox').innerHTML = s.mensaje ? `<div class="seal" style="--cc:${gc ? gc.col : '#6fd6fb'}"><i class="fa-solid ${gc ? gc.ic : 'fa-crown'}"></i></div><div><blockquote>“${esc(s.mensaje)}”</blockquote><div class="who" style="--cc:${gc ? gc.col : '#6fd6fb'}"><b>Hermandad Eternal Reapers</b></div></div>` : '';
     $('mensaje').classList.toggle('hide', !s.mensaje);
 
     // Bandas
     const raids = lines(s.bandas);
     $('raids').innerHTML = raids.length ? raids.map(([n, p, d]) => { const m = String(p || '').match(/(\d+)\s*\/\s*(\d+)/); const a = m ? +m[1] : 0, b = m ? +m[2] : 0; const pc = b ? Math.round(a / b * 100) : 0;
-      return `<article class="raid ${b && a >= b ? 'done' : ''}"><h3>${esc(n)}</h3><span class="diff">${esc(d || '')}</span><div class="num">${m ? `${a}<small>/${b}</small>` : esc(p || '')}</div>${b ? `<div class="bar" role="img" aria-label="${pc}%"><i style="width:${pc}%"></i></div>` : ''}</article>`; }).join('') : '<div class="empty">El progreso de bandas aún no está cargado.</div>';
+      return `<article class="raid ${b && a >= b ? 'done' : ''}"><h3>${esc(n)}</h3><span class="diff">${esc(d || '')}</span><div class="num">${m ? `${a}<small>/${b}</small>` : esc(p || '')}</div>${b ? `<div class="bar" role="img" aria-label="${pc}%"><i style="width:${pc}%"></i></div>` : ''}</article>`; }).join('') : ''; $('raids').classList.toggle('hide', !raids.length);
     const DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
     const hz = S.items.find((i) => i.tipo === 'horario'); const sch = lines(hz ? hz.texto : s.horario); const today = (new Date().getDay() + 6) % 7;
     $('week').innerHTML = DAYS.map((d, i) => { const sl = sch.filter((x) => norm(x[0]).slice(0, 3) === norm(d).slice(0, 3)); return `<div class="day ${sl.length ? 'on' : ''} ${i === today ? 'today' : ''}"><h4>${d}</h4>${sl.map((x) => `<div class="slot"><b>${esc(x[1] || '')}</b><span>${esc(x[2] || '')}</span></div>`).join('') || '<span style="color:var(--dim);font-size:13px">Libre</span>'}</div>`; }).join('');
@@ -138,7 +138,7 @@
   /* ---------- Panel ---------- */
   let ptab = 'textos';
   const F = {
-    textos: [['lema', 'Lema', 'text'], ['reino', 'Reino', 'text', 'Ej.: Bennu · UltimoWoW'], ['version', 'Versión del juego', 'text'], ['faccion', 'Facción', 'text', 'Opcional'], ['mensaje', 'Mensaje del Guild Master', 'area'], ['sobre', 'Texto del pie de página', 'area'], ['discord', 'Invitación de Discord', 'text', 'Enlace https'], ['enlaceWargames', 'Enlace a Comunidad Wargames', 'text'], ['aviso', 'Aviso arriba de la página', 'text', 'Déjalo vacío para ocultarlo']],
+    textos: [['lema', 'Lema', 'text'], ['reino', 'Reino', 'text', 'Ej.: Bennu · UltimoWoW'], ['version', 'Versión del juego', 'text'], ['faccion', 'Facción', 'text', 'Opcional'], ['mensaje', 'Mensaje de la hermandad', 'area'], ['sobre', 'Texto del pie de página', 'area'], ['discord', 'Invitación de Discord', 'text', 'Enlace https'], ['enlaceWargames', 'Enlace a Comunidad Wargames', 'text'], ['aviso', 'Aviso arriba de la página', 'text', 'Déjalo vacío para ocultarlo']],
     bandas: [['bandas', 'Progreso de bandas', 'area', 'Una banda por línea: Nombre | 8/12 | Dificultad']],
     reclutamiento: [['reclutamiento', 'Clases que buscan', 'area', 'Una por línea: Clase | Alta, Media, Baja o Cerrado | Roles'], ['requisitos', 'Requisitos', 'area', 'Puedes usar listas con guiones'], ['rangos', 'Descripción de rangos', 'area', 'Una por línea: Rango | Descripción (el nombre igual que en el juego)']],
     codigo: [['codigo', 'Código de la hermandad', 'area', 'Usa ## para títulos y > para notas']]

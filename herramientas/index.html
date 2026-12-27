@@ -1409,14 +1409,6 @@ function openPalette(){
 $('#openPalette').onclick=openPalette;
 document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); openPalette(); } if(e.key==='Escape') closeModal(); });
 
-/* =================== SIMULACIÓN EN VIVO =================== */
-setInterval(()=>{
-  if(document.hidden) return;
-  const m=MEMBERS[Math.floor(Math.random()*MEMBERS.length)];
-  const acts=[`<b>${m.n}</b> entró a la Taberna`,`<b>${m.n}</b> consiguió un logro`,`<b>${m.n}</b> cambió su estado`,`<b>${m.n}</b> reservó un ítem en SoftReserve`,`<b>${m.n}</b> dio ⚔️ a una crónica`];
-  pushFeed(acts[Math.floor(Math.random()*acts.length)]);
-  if(Math.random()<.35 && m.st!=='on'){ m.st = m.st==='off'?'on':'off'; renderFriends(); }
-},14000);
 </script>
 <script>
 /* =================== RENDER PRINCIPAL =================== */
@@ -1694,13 +1686,10 @@ VIEWS.dkp = el => {
   if(isOfficer()) setHead(`<button class="btn btn-gold btn-sm" data-go="${gk()}-oficiales">${ic('gavel')} Gestión de oficiales</button>`);
   el.onclick=e=>{ const c=e.target.closest('[data-t]'); if(c){ tab=c.dataset.t; draw(); } };
   draw();
-  every(1000,()=>{ if(!S.auction) return; auctionBots(); if(Date.now()>=S.auction.ends){ closeAuction(); } if(!$('#dkQ')||document.activeElement!==$('#dkQ')) draw(); });
+  every(1000,()=>{ if(!S.auction) return; if(Date.now()>=S.auction.ends){ closeAuction(); } if(!$('#dkQ')||document.activeElement!==$('#dkQ')) draw(); });
 };
 function lootTable(list){ return list.length?`<div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Ganador</th><th>Ítem</th><th>Costo / tirada</th><th>Oficial</th></tr></thead><tbody>${list.map(l=>{const it=findItem(l.item)||{n:l.itemName||('Ítem #'+l.item),q:'epic'}; return `<tr><td>${fmtDate(l.date)}</td><td>${nameHTML(l.winner)}</td><td>${l.item?itemHTML(l.item,it.n,it.q):esc(l.itemName)}</td><td>${esc(l.cost)}</td><td>${nameHTML(l.officer)}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Sin registros.</div>'; }
 function startAuction(item,mode,base,secs){ S.auction={item:+item,mode,base:+base,ends:Date.now()+secs*1000,bids:[],rolls:[],by:S.user.name}; save(); pushFeed(`<b>${esc(S.user.name)}</b> lanzó una ${mode==='dkp'?'subasta EC':'tirada de dados'}`); toast('🔔 ¡Evento de loteo activo!'); renderSidebar(); }
-function auctionBots(){ const a=S.auction; if(Math.random()>.18) return; const m=MEMBERS.filter(x=>x.st==='on')[Math.floor(Math.random()*12)]; if(!m) return;
-  if(a.mode==='dkp'){ const top=[...a.bids].sort((x,y)=>y.v-x.v)[0]; const amt=(top?top.v:a.base)+5; if(top&&top.n===m.n) return; if((S.dkp[m.n]?.cur||0)>=amt && amt<a.base+120){ a.bids.push({n:m.n,v:amt}); } }
-  else if(!a.rolls.find(r=>r.n===m.n)) a.rolls.push({n:m.n,v:1+Math.floor(Math.random()*100)}); save(); }
 function closeAuction(){ const a=S.auction; if(!a) return; const top=(a.mode==='dkp'?a.bids:a.rolls).slice().sort((x,y)=>y.v-x.v)[0]; const it=findItem(a.item);
   if(top){ if(a.mode==='dkp'){ const d=S.dkp[top.n]; d.cur-=top.v; d.spent+=top.v; S.dkpLogs.unshift({id:uid(),date:today(),officer:a.by,action:'Subasta',target:top.n,amount:'-'+top.v,reason:it?it.n:'Ítem'}); }
     S.loot.unshift({id:uid(),date:today(),winner:top.n,item:a.item,cost:a.mode==='dkp'?top.v+' EC':'Dados '+top.v,officer:a.by}); toast(`🏆 <b>${esc(top.n)}</b> gana ${it?esc(it.n):'el ítem'}`); pushFeed(`<b>${esc(top.n)}</b> ganó ${it?esc(it.n):'un ítem'}`); }
@@ -1839,8 +1828,7 @@ VIEWS.tavern = el => {
   };
   el.onsubmit=e=>{ e.preventDefault();
     if(e.target.id==='fSong'){ if(needLogin()) return; R().pl.push({t:$('#sgT').value,a:$('#sgA').value||S.user.name,y:$('#sgU').value}); save(); toast('🎵 Añadida a la cola'); draw(); }
-    if(e.target.id==='fChat'){ const v=$('#chIn').value.trim(); if(!v) return; const now=new Date(); (S.chat[room]||=[]).push({n:S.user.name,m:v,t:pad(now.getHours())+':'+pad(now.getMinutes())}); save(); draw();
-      if(Math.random()<.6) setTimeout(()=>{ const m=MEMBERS.filter(x=>x.st==='on')[Math.floor(Math.random()*8)]; const rep=['jajaja 😂','¡Salud! 🍺','Esa canción es épica','¿Raid hoy?','+1','Subanle volumen 🔊']; S.chat[room].push({n:m.n,m:rep[Math.floor(Math.random()*rep.length)],t:pad(new Date().getHours())+':'+pad(new Date().getMinutes())}); save(); if(tab==='chat'&&$('#cbox')) draw(); },1800); }
+    if(e.target.id==='fChat'){ const v=$('#chIn').value.trim(); if(!v) return; const now=new Date(); (S.chat[room]||=[]).push({n:S.user.name,m:v,t:pad(now.getHours())+':'+pad(now.getMinutes())}); save(); draw(); }
   };
   draw();
 };
@@ -2775,7 +2763,7 @@ delete COMMUNITIES.templars;
 COMMUNITIES.servidores={name:'Servidores que jugamos',short:'Servidores',sub:'Guías para empezar a jugar en cada uno',icon:'globe',color:'#4fc3f7',rgb:'79,195,247',
   amb:'radial-gradient(circle at 72% 18%, #0d3344 0%, transparent 55%), radial-gradient(circle at 10% 90%, #0b1a24 0%, transparent 50%)',cats:[]};
 function buildServerChannels(){ COMMUNITIES.servidores.cats=[
-  {n:'General',ch:[{id:'todos',t:'Todos los servidores',i:'globe',v:'servers'},{id:'guias',t:'Cómo jugar (mini guías)',i:'scroll',v:'serverGuides'}]},
+  {n:'General',ch:[{id:'todos',t:'Todos los servidores',i:'globe',v:'servers'}]},
   {n:'Servidores',ch:SERVERS.map(s=>({id:s.slug||(s.slug=slugify(s.name)),t:s.name,i:s.status==='Online'?'shield':'clock',v:'server',pill:s.status!=='Online'?s.status:''}))},
   {n:'Normas',ch:[{id:'reglas',t:'Normas Templars Knights',i:'shield',v:'templarRules'}]}]; }
 
@@ -2979,11 +2967,6 @@ function resolveProxies(){ const a=S.auction; if(!a||a.mode!=='ec') return; for(
   const ch=Object.entries(a.proxies).filter(([n,max])=>(!t||n!==t.n)&&max>=need&&ecOf(n)>=need&&canJoin(a,n)).sort((x,y)=>y[1]-x[1])[0]; if(!ch) break; placeBid(ch[0],need,true); } }
 function rollDice(n){ const a=S.auction; if(!a||a.mode!=='dice') return 'No hay tirada activa'; if(!canJoin(a,n)) return 'Solo pueden tirar los jugadores que reservaron este ítem'; if(a.rolls.find(r=>r.n===n)) return 'Ya tiraste';
   const v=1+Math.floor(Math.random()*100); a.rolls.push({n,v,t:Date.now()}); return v; }
-function auctionBots(){ const a=S.auction; if(!a) return false; const pool=(a.eligible||MEMBERS.filter(m=>m.st!=='off').map(m=>m.n)).filter(n=>!S.user||n!==S.user.name);
-  if(!pool.length||Math.random()>.28) return false; const n=pool[Math.floor(Math.random()*pool.length)];
-  if(a.mode==='dice'){ if(a.rolls.find(r=>r.n===n)) return false; rollDice(n); return true; }
-  a.caps ||= {}; if(a.caps[n]===undefined) a.caps[n]=Math.random()<.35?0:a.base+10+Math.floor(Math.random()*Math.min(160,ecOf(n)));
-  const need=nextMin(a); if(need>a.caps[n]||ecOf(n)<need) return false; if(Math.random()<.25&&!a.proxies[n]){ a.proxies[n]=a.caps[n]; resolveProxies(); return true; } return placeBid(n,need)===''; }
 function closeAuction(){ const a=S.auction; if(!a) return; const it=itemOf(a.item);
   let w=null, amount=0;
   if(a.mode==='ec'){ const t=topBid(a); if(t){ w=t.n; amount=t.v; const d=S.dkp[w]||(S.dkp[w]={cur:0,spent:0,life:0}); d.cur-=amount; d.spent+=amount; S.dkpLogs.unshift({id:uid(),date:today(),officer:a.by,action:'Subasta',target:w,amount:'-'+amount,reason:it.n}); } }
@@ -2997,8 +2980,8 @@ function startNextQueue(){ normLoot(); const q=S.lootQueue.shift(); if(!q) retur
   startAuction(q.item,q.mode,q.base,q.secs,{eligible:q.eligible,srId:q.srId,inc:q.inc}); }
 function enqueue(q){ normLoot(); S.lootQueue.push({id:uid(),base:20,inc:5,secs:60,...q}); save(); if(!S.auction&&S.queueAuto!==false) startNextQueue(); renderSidebar(); }
 
-/* ticker global: cierra subastas y hace pujar a los demás aunque no estés en la página */
-setInterval(()=>{ if(!S||!S.auction) return; const changed=auctionBots(); if(Date.now()>=S.auction.ends){ closeAuction(); if(route.ch==='dkp') render(); return; } if(changed) save(); if(route.ch==='dkp') updateLive(); },1000);
+/* ticker global: cierra las subastas al acabar el tiempo */
+setInterval(()=>{ if(!S||!S.auction) return; if(Date.now()>=S.auction.ends){ closeAuction(); if(route.ch==='dkp') render(); return; } if(route.ch==='dkp') updateLive(); },1000);
 
 /* ---------------- Loot Council ---------------- */
 function openCouncil(item,{eligible=null,srId=null,cands=[]}={}){ normLoot();
@@ -3009,12 +2992,6 @@ function councilLeader(c){ const t=tally(c); const arr=Object.entries(t).sort((a
   const top=arr.filter(x=>x[1].length===arr[0][1].length); if(top.length===1) return {leader:top[0][0],tie:false};
   const gm=top.find(([n,vs])=>vs.some(v=>['Administrador','GM'].includes((MEMBERS.find(m=>m.n===v)||(S.user&&S.user.name===v?S.user:{})).rank)));
   return gm?{leader:gm[0],tie:false,byGM:true}:{leader:null,tie:true,tied:top.map(x=>x[0])}; }
-function botScore(n,roll){ const m=memberOf(n); return (roll==='need'?100:40)+attPct(n)*.6-lootCount(n)*12+(m.gs||5000)/200+Math.random()*25; }
-function councilBots(){ let ch=false; S.councils.filter(c=>c.status==='open').forEach(c=>{
-  const elig=(c.eligible||MEMBERS.filter(m=>m.st!=='off').map(m=>m.n)).filter(n=>!S.user||n!==S.user.name);
-  if(Math.random()<.22 && c.cands.length<6){ const n=elig.find(x=>!c.cands.some(k=>k.n===x)&&Math.random()<.35); if(n){ c.cands.push({n,roll:Math.random()<.7?'need':'greed',note:['Mejora de BiS','Me falta para el set 4p','Lo uso de off-spec','Upgrade grande para mi rama'][Math.floor(Math.random()*4)]}); ch=true; } }
-  const valid=c.cands.filter(x=>x.roll!=='pass'); if(valid.length && Date.now()-c.created>4000 && Math.random()<.35){ const v=officerVoters().filter(o=>(!S.user||o!==S.user.name)&&!c.votes[o]); if(v.length){ const best=valid.slice().sort((a,b)=>botScore(b.n,b.roll)-botScore(a.n,a.roll))[0]; c.votes[v[0]]=best.n; ch=true; } } });
-  if(ch) save(); return ch; }
 function finalizeCouncil(c,forced){ const r=forced?{leader:forced,byGM:true}:councilLeader(c); if(!r.leader) return toast(r.tie?`⚖️ Empate entre ${r.tied.join(' y ')}: el Guild Master debe decidir`:'⚠️ Aún no hay votos');
   const votes=(tally(c)[r.leader]||[]).length; c.status='closed'; c.winner=r.leader; c.closed=Date.now(); c.byGM=!!r.byGM;
   award({item:c.item,winner:r.leader,cost:`Loot Council (${votes} votos${r.byGM?' · GM':''})`,srId:c.srId,how:'council'}); save(); toast(`⚖️ <b>${esc(r.leader)}</b> recibe ${esc(itemOf(c.item).n)}`); renderSidebar(); }
@@ -3142,7 +3119,6 @@ VIEWS.council = el => {
   };
   el.onchange=e=>{ const n=e.target.closest('[data-cnote]'); if(n){ const c=C(n.dataset.cnote); const own=charOptions().map(o=>o.n); const m=c.cands.find(x=>own.includes(x.n)); if(m){ m.note=n.value; save(); toast('Nota guardada'); } } };
   draw();
-  every(2500,()=>{ if(councilBots()){ const a=document.activeElement; if(!a||!['INPUT','SELECT','TEXTAREA'].includes(a.tagName)) draw(); } });
 };
 
 /* ================== VISTA: SOFTRESERVE ================== */

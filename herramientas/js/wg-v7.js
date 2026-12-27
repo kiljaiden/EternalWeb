@@ -92,6 +92,19 @@
 
   /* Las herramientas de hermandad son solo de Eternal Reapers: los enlaces hechos desde Arequipa van allí */
   if (!TOOLS) { const p1 = parseHash; parseHash = function () { const m = /^#?(?:arequipa|soulreapers)-(dkp|softreserve|council|asistencia|loteo|banco|workshop|taberna|directorio|perfil|oficiales)\b(.*)$/.exec(location.hash); if (m) history.replaceState(null, '', '#eternal-' + m[1] + m[2]); return p1(); }; }
+  /* Una sola entrada por cosa: lo que salía en dos sitios queda en uno y los enlaces viejos llevan allí */
+  if (!TOOLS) {
+    const quita = (com, ids) => { const c = COMMUNITIES[com]; c.cats.forEach((g) => { g.ch = g.ch.filter((h) => !ids.includes(h.id)); }); c.cats = c.cats.filter((g) => g.ch.length); };
+    quita('eternal', ['eventos', 'perfil', 'redes']);
+    quita('soulreapers', ['plantilla', 'partidos', 'mapas']);
+    quita('pathwatch', ['equipos']);
+    quita('arequipa', ['juegos']);
+    COMMUNITIES.wargames.cats[0].ch.push({ id: 'redes', t: 'Redes Sociales', i: 'share', v: 'socials' });
+    COMMUNITIES.eternal.cats.forEach((g) => g.ch.forEach((h) => { if (h.id === 'calendario') h.t = 'Calendario y eventos'; }));
+    const UNICO = { 'eternal-eventos': 'eternal-calendario', 'eternal-perfil': 'wargames-perfil', 'arequipa-perfil': 'wargames-perfil', 'soulreapers-perfil': 'wargames-perfil', 'eternal-redes': 'wargames-redes', 'soulreapers-redes': 'wargames-redes',
+      'soulreapers-plantilla': 'soulreapers-inicio', 'soulreapers-partidos': 'soulreapers-inicio', 'soulreapers-mapas': 'soulreapers-inicio', 'pathwatch-equipos': 'pathwatch-inicio', 'arequipa-juegos': 'wargames-juegos', 'servidores-guias': 'servidores-todos' };
+    const p2 = parseHash; parseHash = function () { const h = location.hash.slice(1); if (UNICO[h]) history.replaceState(null, '', '#' + UNICO[h]); return p2(); };
+  }
   /* En las herramientas, las secciones públicas están en la portada de la hermandad */
   const ER_PORTADA = { 'eternal-horarios': 'bandas', 'eternal-reclutamiento': 'reclutamiento', 'eternal-noticias': 'noticias', 'eternal-roster': 'roster' };
 
@@ -110,19 +123,19 @@
 
   /* Logos propios en el encabezado lateral y las pestañas */
   const _side = renderSidebar;
-  renderSidebar = function () { _side(); if (!TOOLS && !isOfficer()) document.querySelectorAll('.chan.locked').forEach((a) => { const g = a.parentElement; a.remove(); if (g && g !== document.body && !g.querySelector('.chan')) g.style.display = 'none'; }); const c = COMMUNITIES[route.com]; if (c && c.logo) { const cr = $('#sideHead .crest'); if (cr) { cr.classList.add('has-logo'); cr.innerHTML = `<img src="${c.logo}" alt="">`; } } };
+  renderSidebar = function () { _side(); if (!TOOLS && isOfficer()) document.querySelectorAll('.chan[href="#eternal-herramientas"]').forEach((a) => a.remove()); if (!TOOLS && !isOfficer()) document.querySelectorAll('.chan.locked').forEach((a) => { const g = a.parentElement; a.remove(); if (g && g !== document.body && !g.querySelector('.chan')) g.style.display = 'none'; }); document.querySelectorAll('#channels .cat').forEach((t) => { const x = t.nextElementSibling; if (!x || x.classList.contains('cat')) t.remove(); }); const c = COMMUNITIES[route.com]; if (c && c.logo) { const cr = $('#sideHead .crest'); if (cr) { cr.classList.add('has-logo'); cr.innerHTML = `<img src="${c.logo}" alt="">`; } } };
 
   /* ---------- 4. Barra derecha: sin miembros ni actividad inventados ---------- */
   renderFriends = function () {
     const head = $('.friends-head'); if (head && head.firstChild) head.firstChild.nodeValue = TOOLS ? 'Eternal Reapers ' : 'Comunidad ';
     $('#onlineCount').textContent = '';
     const n = raidOccurrences()[0];
-    const raid = n ? `<div class="side-raid" data-go="eternal-horarios"><small>Próxima raid · Eternal Reapers</small><b>${esc(n.s.raid)}</b><span>${esc(n.s.day)} · ${esc(peT(n.run))} Perú</span><div class="countdown mini" data-cd="${n.inst}">${countdownHTML(n.inst - Date.now())}</div></div>` : '';
-    const coms = TAB_ORDER.filter((k) => k !== route.com || TOOLS).map((k) => { const c = COMMUNITIES[k]; return `<a class="side-com" href="#${k}" style="--c:${c.color}">${c.logo ? `<img src="${c.logo}" alt="">` : `<span class="dot">${ic(c.icon)}</span>`}<span><b>${esc(c.name)}</b><small>${esc(c.sub)}</small></span></a>`; }).join('');
+    const raid = n && !(!TOOLS && /^(wargames-inicio|eternal-(inicio|horarios))$/.test(route.com + '-' + route.ch)) ? `<div class="side-raid" data-go="eternal-horarios"><small>Próxima raid · Eternal Reapers</small><b>${esc(n.s.raid)}</b><span>${esc(n.s.day)} · ${esc(peT(n.run))} Perú</span><div class="countdown mini" data-cd="${n.inst}">${countdownHTML(n.inst - Date.now())}</div></div>` : '';
     const er = ER_ROSTER(); const roster = er.length ? `<div class="side-stat"><b>${er.length}</b><span>personajes en el roster de Eternal Reapers</span></div>` : '';
-    $('#flist').innerHTML = raid + roster + `<div class="fgroup"><span>${TOOLS ? 'Volver' : 'Comunidades'}</span></div>` + (TOOLS ? `<a class="side-com" href="../index.html" style="--c:#f8b700"><img src="img/er-escudo.png" alt=""><span><b>Web de Eternal Reapers</b><small>Bandas, roster y noticias</small></span></a><a class="side-com" href="${esc(SETTINGS.hubWeb || window.WG_HUB_DEF || '#')}" target="_blank" rel="noopener" style="--c:#148eff"><img src="img/emblema.webp" alt=""><span><b>Comunidad WarGames</b><small>Web principal</small></span></a>` : coms);
+    $('#flist').innerHTML = raid + roster + (TOOLS ? `<div class="fgroup"><span>Volver</span></div><a class="side-com" href="../index.html" style="--c:#f8b700"><img src="img/er-escudo.png" alt=""><span><b>Web de Eternal Reapers</b><small>Bandas, roster y noticias</small></span></a><a class="side-com" href="${esc(SETTINGS.hubWeb || window.WG_HUB_DEF || '#')}" target="_blank" rel="noopener" style="--c:#148eff"><img src="img/emblema.webp" alt=""><span><b>Comunidad WarGames</b><small>Web principal</small></span></a>` : '');
   };
   renderFeed = function () {
+    if (!TOOLS && /^(inicio|novedades|noticias|blog)$/.test(route.ch)) { $('#liveFeed').innerHTML = ''; return; }
     const posts = BLOG.slice().sort((a, b) => String(b.date).localeCompare(a.date)).slice(0, 5);
     $('#liveFeed').innerHTML = `<div class="fgroup" style="padding:0 0 4px"><span>Últimas publicaciones</span></div>` + posts.map((p) => `<div class="feed-post" data-go="wargames-novedades-${p._id}"><b>${esc(p.title)}</b><small>${fmtDate(p.date)}</small></div>`).join('');
   };
@@ -139,12 +152,11 @@
   VIEWS.wgHome = (el) => {
     el.innerHTML = heroE('wgHome7', { img: 'img/wg/hero-hub.webp', pos: 'right center', icon: 'zap', kicker: 'Comunidad gaming', title: 'Comunidad WarGames',
       text: 'Administramos la hermandad <b>Eternal Reapers</b>, <b>Pathwatch Esports</b> con nuestro equipo <b>Soul Reapers</b> de Heroes of the Storm, los <b>servidores que jugamos</b> y la <b>Comunidad Arequipa</b>. Todo en un solo launcher.',
-      stats: [['Comunidades', TAB_ORDER.length - 1], ['Addons propios', ADDONS.length], ['Listas BIS', BIS_LISTS.length], ['Videoguías', VIDEOGUIDES.length]],
+      stats: [['Comunidades', TAB_ORDER.length - 1], ['Addons propios', ADDONS.length], ['Listas BIS', BIS_LISTS.length]],
       actions: `<button class="btn btn-blue" data-go="eternal-reclutamiento">${ic('users')} Únete a Eternal Reapers</button><button class="btn btn-ghost" data-go="wargames-addons">${ic('download')} Descargar addons</button>` })
       + nextRaidCard()
-      + `<div class="sec-title">Últimas publicaciones</div><div class="grid g3">${BLOG.slice().sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || String(b.date).localeCompare(a.date)).slice(0, 3).map((p) => `<article class="bcard" data-go="wargames-novedades-${p._id}"><div class="cv" style="background-image:url('${coverOf(p)}')">${hasVideo(p) ? `<span class="vbadge">${ic('play', 'fill')} VIDEO</span>` : ''}</div><div class="bd"><span class="tag" style="margin:0">${esc(p.tag)}</span><h3>${esc(p.title)}</h3><div class="bmeta">${nameHTML(p.author)} · ${fmtDate(p.date)}</div></div></article>`).join('')}</div>
-      <div class="sec-title">Explora las comunidades</div><div class="grid g3">${TAB_ORDER.filter((k) => k !== 'wargames').map((k, i) => { const c = COMMUNITIES[k]; return `<a class="card hov fade-in com-card" style="animation-delay:${i * .06}s;text-decoration:none;--c:${c.color}" data-go="${k}">${c.logo ? `<img class="com-logo" src="${c.logo}" alt="">` : `<span class="com-ic">${ic(c.icon)}</span>`}<div><h3>${esc(c.name)}</h3><p>${esc(c.sub)}</p><p class="small muted" style="margin-top:6px">${c.cats.flatMap((x) => x.ch).map((x) => x.t).slice(0, 4).join(' · ')}</p></div></a>`; }).join('')}</div>
-      <div class="sec-title">Accesos rápidos</div><div class="grid g4">${[['puzzle', 'Addons', 'wargames-addons'], ['aura', 'WeakAuras', 'wargames-weakauras'], ['gem', 'Items BIS', 'eternal-bis'], ['clock', 'Horarios de raid', 'eternal-horarios'], ['coins', 'Herramientas ER', 'eternal-herramientas'], ['zap', 'Soul Reapers', 'soulreapers'], ['globe', 'Servidores', 'servidores'], ['trophy', 'Torneos online', 'arequipa-torneos']].map(([i, t, g]) => `<a class="card hov" style="text-decoration:none;display:flex;align-items:center;gap:12px;padding:14px 16px" data-go="${g}"><span style="color:var(--accent)">${ic(i)}</span><b style="font-weight:600">${t}</b></a>`).join('')}</div>`;
+      + `<div class="sec-title">Noticias</div><div class="grid g3" id="hubNews">${BLOG.slice().sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || String(b.date).localeCompare(a.date)).slice(0, 3).map((p) => `<article class="bcard" data-go="wargames-novedades-${p._id}"><div class="cv" style="background-image:url('${coverOf(p)}')">${hasVideo(p) ? `<span class="vbadge">${ic('play', 'fill')} VIDEO</span>` : ''}</div><div class="bd"><span class="tag" style="margin:0">${esc(p.tag)}</span><h3>${esc(p.title)}</h3><div class="bmeta">${nameHTML(p.author)} · ${fmtDate(p.date)}</div></div></article>`).join('')}</div>
+      <div class="sec-title">Explora las comunidades</div><div class="grid g3">${TAB_ORDER.filter((k) => k !== 'wargames').map((k, i) => { const c = COMMUNITIES[k]; return `<a class="card hov fade-in com-card" style="animation-delay:${i * .06}s;text-decoration:none;--c:${c.color}" data-go="${k}">${c.logo ? `<img class="com-logo" src="${c.logo}" alt="">` : `<span class="com-ic">${ic(c.icon)}</span>`}<div><h3>${esc(c.name)}</h3><p>${esc(c.sub)}</p><p class="small muted" style="margin-top:6px">${c.cats.flatMap((x) => x.ch).map((x) => x.t).slice(0, 4).join(' · ')}</p></div></a>`; }).join('')}</div>`;
     every(1000, tickCountdowns);
   };
   VIEWS.about = (el) => {
@@ -158,7 +170,7 @@
     el.innerHTML = heroE('erHome7', { img: 'img/wg/hero-er.webp', pos: 'right center', icon: 'crown', kicker: 'Bennu · UltimoWoW 3.3.5a', title: 'Eternal Reapers',
       text: 'Hermandad de World of Warcraft 3.3.5a. Raids todas las noches en Ciudadela de la Corona de Hielo, Prueba del Cruzado y Sagrario Rubí.',
       stats: [['Personajes en el roster', ER_ROSTER().length || '—'], ['Raids por semana', SCHEDULE.reduce((a, s) => a + (s.runs || []).length, 0)], ['Listas BIS', BIS_LISTS.length]],
-      actions: `<button class="btn btn-blue" data-go="eternal-reclutamiento">${ic('users')} Postular</button><button class="btn btn-ghost" data-go="eternal-horarios">${ic('clock')} Horarios</button>` })
+      actions: `<button class="btn btn-blue" data-go="eternal-reclutamiento">${ic('users')} Postular</button><a class="btn btn-ghost" href="${esc(erWeb())}" target="_blank" rel="noopener">${ic('globe')} Web de la hermandad</a>` })
       + nextRaidCard()
       + `<div class="sec-title">Categorías</div><div class="grid g3">${[['news', 'Blog y Noticias', 'eternal-noticias', 'Anuncios de la hermandad'], ['clock', 'Horarios de Raid', 'eternal-horarios', 'La semana de raids en tu hora'], ['users', 'Roster', 'eternal-roster', 'Todos los personajes, sincronizados desde el juego'], ['gem', 'Items BIS', 'eternal-bis', `${BIS_LISTS.length} listas con íconos de UltimoWoW`], ['video', 'Videoguías ICC', 'eternal-videoguias', 'Los jefes de ICC en video'], ['coins', 'Herramientas', 'eternal-herramientas', 'EC, SoftReserve, Loot Council, Banco y más']].map(([i, t, g, d], k) => card(i, t, g, d, k)).join('')}</div>`;
     every(1000, tickCountdowns);
@@ -171,7 +183,7 @@
   const TOOL_LIST = [['coins', 'Eternal Coins (EC)', 'dkp', 'Subastas en vivo, dados 1-100 y saldo de cada jugador.'], ['bookmark', 'SoftReserve', 'softreserve', 'Reserva tus ítems antes de cada raid.'], ['gavel', 'Loot Council', 'council', 'Votación de oficiales para ítems clave.'], ['check', 'Asistencia', 'asistencia', 'Registro de asistencia por raid.'], ['gem', 'Registro de Botín', 'loteo', 'Quién se llevó cada ítem y cómo.'], ['bank', 'Banco de Hermandad', 'banco', 'Inventario y movimientos del banco.'], ['store', 'Workshop', 'workshop', 'Mercado de la hermandad con EC u oro.'], ['music', 'Taberna y Gramófono', 'taberna', 'Chat y música de la hermandad.']];
   VIEWS.erTools = (el) => {
     el.innerHTML = `<div class="card" style="margin-bottom:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;border-color:rgba(248,183,0,.4);background:linear-gradient(135deg,rgba(248,183,0,.1),rgba(20,24,32,.6))"><img src="img/er-escudo.png" alt="" style="width:64px;height:64px;object-fit:contain"><div style="flex:1;min-width:240px"><span class="tag" style="color:var(--gold)">Herramientas de la hermandad</span><h3 style="font-size:18px;margin-top:4px">Ahora viven en la web de Eternal Reapers</h3><p class="small">Usan la misma cuenta y la misma base de datos del launcher, así que los EC, reservas y registros siguen intactos.</p></div><a class="btn btn-gold" href="${esc(erToolsUrl())}" target="_blank" rel="noopener">${ic('crown')} Abrir herramientas</a></div>
-      <div class="grid g4">${TOOL_LIST.map(([i, t, , d], k) => `<a class="card hov fade-in" style="animation-delay:${k * .04}s;text-decoration:none" href="${esc(erToolsUrl())}" target="_blank" rel="noopener"><h3><span style="color:var(--gold)">${ic(i)}</span>${t}</h3><p class="small">${d}</p></a>`).join('')}</div>`;
+      <div class="grid g4">${TOOL_LIST.map(([i, t, ch, d], k) => `<a class="card hov fade-in" style="animation-delay:${k * .04}s;text-decoration:none" data-go="eternal-${ch}"><h3><span style="color:var(--gold)">${ic(i)}</span>${t}</h3><p class="small">${d}</p></a>`).join('')}</div>`;
   };
   VIEWS.erToolsHome = (el) => {
     el.innerHTML = hero({ img: 'img/wg/hero-er.webp', pos: 'right center', kicker: `${ic('crown')} Eternal Reapers`, title: 'Herramientas de la hermandad', text: 'Eternal Coins, SoftReserve, Loot Council, asistencia, botín, banco y Workshop. Usan la misma cuenta y la misma base de datos que el launcher de la Comunidad WarGames.' })
@@ -180,7 +192,7 @@
 
   /* Soul Reapers · Heroes of the Storm */
   const HROLES = { Tanque: ['shield', '#60a5fa'], Bruiser: ['sword', '#f59e0b'], Sanador: ['heart', '#34d399'], 'Asesino a distancia': ['target', '#f87171'], 'Asesino cuerpo a cuerpo': ['skull', '#fb7185'], Soporte: ['star', '#c084fc'] };
-  const SR_DEF = { lema: 'Cosechamos almas en el Nexo.', players: [['Capitán (ejemplo)', 'Tanque', 'Johanna, Muradin'], ['Jugador 2 (ejemplo)', 'Bruiser', 'Sonya, Thrall'], ['Jugador 3 (ejemplo)', 'Sanador', 'Anduin, Rehgar'], ['Jugador 4 (ejemplo)', 'Asesino a distancia', 'Valla, Jaina'], ['Jugador 5 (ejemplo)', 'Asesino cuerpo a cuerpo', 'Zeratul, Illidan'], ['Suplente (ejemplo)', 'Soporte', 'Tassadar, Medivh']], matches: [['2026-12-12', 'Equipo rival (ejemplo)', 'Victoria 2-1', 'Amistoso'], ['2026-12-19', 'Equipo rival (ejemplo)', 'Derrota 0-2', 'Amistoso'], ['2027-01-09', 'Por definir', 'Próximo', 'Torneo Pathwatch']], maps: ['Campo de Batalla de la Eternidad', 'Torres de la Perdición', 'Templo Celeste', 'Mina Embrujada', 'Bahía de Almanegra', 'Jardín del Terror', 'Santuarios Infernales', 'Cumbre Alterac'] };
+  const SR_DEF = { lema: 'Cosechamos almas en el Nexo.', players: [], matches: [], maps: ['Campo de Batalla de la Eternidad', 'Torres de la Perdición', 'Templo Celeste', 'Mina Embrujada', 'Bahía de Almanegra', 'Jardín del Terror', 'Santuarios Infernales', 'Cumbre Alterac'] };
   const SR = () => Object.assign({}, SR_DEF, S.srTeam || {});
   const srRec = () => { const m = SR().matches; return { w: m.filter((x) => /victoria/i.test(x[2])).length, l: m.filter((x) => /derrota/i.test(x[2])).length }; };
   const srEditBtn = () => canEdit() ? `<button class="btn btn-gold btn-sm" data-sredit>${ic('cog')} Editar equipo</button>` : '';
@@ -205,9 +217,9 @@
       <div class="hh-in"><span class="tag hh-k">${ic('zap')} Heroes of the Storm · Pathwatch Esports</span><h2>Soul Reapers</h2><p class="hh-lema">“${esc(t.lema)}”</p>
       <div class="hh-stats"><div><b>${t.players.length}</b><small>Jugadores</small></div><div><b>${r.w}</b><small>Victorias</small></div><div><b>${r.l}</b><small>Derrotas</small></div><div><b>${r.w + r.l ? Math.round(r.w * 100 / (r.w + r.l)) + '%' : '—'}</b><small>Victorias del total</small></div></div>
       ${next ? `<div class="hh-next">${ic('calendar')} Próximo: <b>${esc(next[1])}</b> · ${esc(fmtDate(next[0]))} · ${esc(next[3] || '')}</div>` : ''}</div></section>
-      <div class="sec-title">La alineación</div><div class="hroles">${t.players.map(roleChip).join('')}</div>
+      <div class="sec-title">La alineación</div><div class="hroles">${t.players.map(roleChip).join('')}</div>${t.players.length ? '' : '<div class="empty">La plantilla se anunciará pronto.</div>'}
       <div class="split" style="margin-top:6px"><div><div class="sec-title">Últimos partidos</div>${t.matches.slice(-4).reverse().map(matchRow).join('') || '<div class="empty">Sin partidos todavía.</div>'}</div>
-      <div><div class="sec-title">Mapas favoritos</div><div class="chips">${t.maps.map((m) => `<span class="chip on">${esc(m)}</span>`).join('')}</div><p class="muted small" style="margin-top:10px">Los nombres de la plantilla y los partidos son de ejemplo hasta que los cambies con “Editar equipo”.</p></div></div>`;
+      <div><div class="sec-title">Mapas favoritos</div><div class="chips">${t.maps.map((m) => `<span class="chip on">${esc(m)}</span>`).join('')}</div></div></div>`;
   };
   VIEWS.srRoster = (el) => { setHead(srEditBtn()); el.innerHTML = `<div class="hroles big">${SR().players.map(roleChip).join('')}</div><div class="card" style="margin-top:16px"><h3>${ic('info')} Roles de Heroes of the Storm</h3><div class="chips">${Object.entries(HROLES).map(([k, v]) => `<span class="chip" style="border-color:${v[1]};color:${v[1]}">${ic(v[0])} ${k}</span>`).join('')}</div></div>`; };
   VIEWS.srMatches = (el) => { setHead(srEditBtn()); const r = srRec(); el.innerHTML = `<div class="kpis" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px">${[['Victorias', r.w], ['Derrotas', r.l], ['Partidos', SR().matches.length]].map(([k, v]) => `<div class="card" style="text-align:center"><div class="muted small">${k}</div><b style="font-size:26px;font-family:Cinzel">${v}</b></div>`).join('')}</div>${SR().matches.slice().reverse().map(matchRow).join('')}`; };
@@ -239,9 +251,8 @@
   /* Comunidad Arequipa */
   VIEWS.aqHome7 = (el) => {
     el.innerHTML = heroE('aqHome7', { img: 'img/wg/hero-aq.webp', icon: 'map', kicker: 'Rebranding oficial', title: 'De AREQUIPA a Comunidad Arequipa',
-      text: 'La hermandad AREQUIPA ahora es la Comunidad Arequipa: una comunidad de varios juegos, enfocada en la creación de contenido y en torneos online para todos.',
-      actions: `<button class="btn btn-blue" data-go="arequipa-torneos">${ic('trophy')} Torneos online</button><button class="btn btn-ghost" data-go="arequipa-juegos">${ic('gamepad')} Juegos activos</button>` })
-      + `<div class="grid g3">${card('news', 'Blog', 'arequipa-blog', 'Novedades de la comunidad')}${card('gamepad', 'Juegos activos', 'arequipa-juegos', 'Diablo IV, Rust, ARK, Raft y más', 1)}${card('trophy', 'Torneos online', 'arequipa-torneos', 'Partidas en línea para toda la comunidad', 2)}</div>`;
+      text: 'La hermandad AREQUIPA ahora es la Comunidad Arequipa: una comunidad de varios juegos, enfocada en la creación de contenido y en torneos online para todos.' })
+      + `<div class="grid g3">${card('news', 'Blog', 'arequipa-blog', 'Novedades de la comunidad')}${card('gamepad', 'Juegos', 'wargames-juegos', 'Los juegos donde nos reunimos', 1)}${card('trophy', 'Torneos online', 'arequipa-torneos', 'Partidas en línea para toda la comunidad', 2)}</div>`;
   };
   VIEWS.aqOnline = (el) => {
     const sign = (S.aqSign ||= []); const me = S.user && sign.includes(S.user.name);
@@ -256,6 +267,22 @@
     S.eventSign ||= {};
     el.innerHTML = `<div class="grid g3">${EVENTS.map((e, i) => { const l = S.eventSign[e.t] || []; const on = S.user && l.includes(S.user.name); return `<div class="vcard fade-in" style="animation-delay:${i * .05}s;cursor:default"><div class="vthumb" style="background-image:url(${e.img});aspect-ratio:16/8"><span class="n ev-tag">${esc(e.tag)}</span></div><div class="vinfo"><b style="font-size:16px">${esc(e.t)}</b><small>${esc(e.d)}</small><div style="display:flex;align-items:center;gap:10px;margin-top:10px"><span class="small muted">${l.length ? `${l.length} inscrito${l.length === 1 ? '' : 's'}` : 'Sin inscritos aún'}</span><span style="flex:1"></span><button class="btn ${on ? 'btn-ghost' : 'btn-gold'} btn-sm" data-ev="${esc(e.t)}">${on ? 'Inscrito' : 'Inscribirme'}</button></div></div></div>`; }).join('')}</div>`;
     el.onclick = (e) => { const b = e.target.closest('[data-ev]'); if (!b || needLogin()) return; const l = S.eventSign[b.dataset.ev] ||= []; const i = l.indexOf(S.user.name); i < 0 ? l.push(S.user.name) : l.splice(i, 1); save(); toast(i < 0 ? '¡Inscrito!' : 'Inscripción cancelada'); VIEWS.events(el); };
+  };
+
+  if (!TOOLS) {
+    const _cal = VIEWS.calendar; VIEWS.calendar = (el, ch, p) => { _cal(el, ch, p); el.insertAdjacentHTML('beforeend', '<div class="sec-title">Eventos de la comunidad</div><div id="calEv"></div>'); VIEWS.events(el.querySelector('#calEv')); };
+    const _srv = VIEWS.servers; VIEWS.servers = (el, ch, p) => { _srv(el, ch, p); const t = document.createElement('div'); VIEWS.serverGuides(t); const g = el.querySelector('.grid'); if (g && t.firstElementChild) g.insertAdjacentElement('beforebegin', t.firstElementChild); };
+  }
+  /* Videoguías: si varios jefes comparten el mismo enlace, ese video no es la guía de cada uno */
+  const _vg = VIEWS.videoguides;
+  VIEWS.videoguides = (el, ch, p) => {
+    const c = {}; VIDEOGUIDES.forEach((v) => { if (v.yt) c[v.yt] = (c[v.yt] || 0) + 1; });
+    const falta = VIDEOGUIDES.filter((v) => !v.yt || c[v.yt] > 1);
+    if (!falta.length || canEdit()) return _vg(el, ch, p);
+    const hay = VIDEOGUIDES.filter((v) => !falta.includes(v));
+    el.innerHTML = `<div class="card" style="margin-bottom:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h3>Ciudadela de la Corona de Hielo</h3><p class="small">${hay.length ? `${hay.length} guías publicadas. ` : ''}Las guías pendientes se publicarán en nuestro canal.</p></div><a class="btn btn-red btn-sm" href="https://www.youtube.com/@Comunidad-Wargames" target="_blank" rel="noopener">${ic('yt')} Canal</a></div>
+      ${hay.length ? `<div class="grid g3">${hay.map((v, i) => videoCard(v, i)).join('')}</div>` : ''}<div class="sec-title">En preparación</div><div class="chips">${falta.map((v) => `<span class="chip" style="cursor:default">${esc(v.t)}</span>`).join('')}</div>`;
+    bindVideos(el, hay);
   };
 
   /* ---------- 7. Listas BIS con íconos y fichas de UltimoWoW ---------- */
@@ -338,7 +365,7 @@
   const _renderWebs = render;
   render = function () {
     const r = _renderWebs.apply(this, arguments);
-    const en = route.param ? null : route.com === 'wargames' && /^(inicio|novedades)$/.test(route.ch) ? ['wg', 'er'] : route.com === 'eternal' && /^(inicio|blog|noticias)$/.test(route.ch) ? ['er', 'wg'] : null;
+    const en = route.param ? null : route.com === 'wargames' && /^novedades$/.test(route.ch) ? ['wg', 'er'] : route.com === 'eternal' && /^(inicio|blog|noticias)$/.test(route.ch) ? ['er', 'wg'] : null;
     const L = en ? WEB_POSTS.filter((p) => en.includes(p.s)).slice(0, 6) : [], v = document.querySelector('#view');
     /* Debajo de la cabecera o del destacado; el blog se redibuja al buscar, y entonces se vuelve a poner. */
     const pon = () => {
@@ -347,6 +374,13 @@
     (h || v).insertAdjacentHTML(h ? 'afterend' : 'afterbegin', `<div class="web-news" style="margin:24px 0 28px"><div class="sec-title">Noticias de las webs</div><div class="grid g3">${L.map((p) => `<a class="card hov" href="${esc(notaUrl(p))}" data-webnota="${esc(p.s + ':' + p.id)}" style="display:block;color:inherit;text-decoration:none">${p.i ? `<img src="${esc(p.i)}" alt="" loading="lazy" onerror="this.nextElementSibling.style.display='flex';this.remove()" style="display:block;width:100%;height:150px;object-fit:cover;border-radius:6px;margin-bottom:12px">` : ''}<div style="display:${p.i ? 'none' : 'flex'};height:150px;align-items:center;justify-content:center;border-radius:6px;margin-bottom:12px;background:radial-gradient(circle,#24384a,#141c26)"><img src="${p.s === 'er' ? 'https://eternalguild.netlify.app/img/escudo.png' : 'https://cwargames.netlify.app/img/wargames-plano.jpg'}" alt="" style="height:110px"></div><span class="tag">${esc(WEBS[p.s][0])}</span><h3>${esc(p.t)}</h3><p>${esc(p.r || '')}</p><div class="muted small" style="margin-top:8px">${p.f ? fmtDate(p.f) : ''}</div></a>`).join('')}</div></div>`);
     };
     pon();
+    const hn = v && v.querySelector('#hubNews');
+    if (hn && WEB_POSTS.length) {
+      const T = BLOG.filter((p) => !p.draft && !p.hidden).map((p) => ({ f: String(p.date || '').slice(0, 10), pin: p.pin, h: `data-go="wargames-novedades-${esc(p._id)}"`, i: coverOf(p), k: p.tag || 'Launcher', t: p.title }))
+        .concat(WEB_POSTS.map((p) => ({ f: p.f, h: `data-webnota="${esc(p.s + ':' + p.id)}"`, i: p.i || (p.s === 'er' ? 'img/wg/hero-er.webp' : 'img/wg/hero-hub.webp'), k: WEBS[p.s][0], t: p.t })));
+      hn.innerHTML = T.sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.f.localeCompare(a.f)).slice(0, 6).map((x) => `<article class="bcard" ${x.h} style="cursor:pointer"><div class="cv" style="background-image:url('${esc(x.i)}')"></div><div class="bd"><span class="tag" style="margin:0">${esc(x.k)}</span><h3>${esc(x.t)}</h3><div class="bmeta">${x.f ? fmtDate(x.f) : ''}</div></div></article>`).join('');
+    }
+    renderFriends(); renderFeed();
     const blog = v && v.querySelector('#bOut'); if (blog && L.length) new MutationObserver(pon).observe(blog, { childList: true });
     return r;
   };
