@@ -277,7 +277,7 @@
   const _vg = VIEWS.videoguides;
   VIEWS.videoguides = (el, ch, p) => {
     if (canEdit()) return _vg(el, ch, p);
-    const k = (v) => v.yt + '@' + (+v.ini || 0); const c = {}; VIDEOGUIDES.forEach((v) => { if (v.yt) c[k(v)] = (c[k(v)] || 0) + 1; });
+    const k = (v) => v.yt + '@' + (+v.ini || 0) + (v.grupo || ''); const c = {}; VIDEOGUIDES.forEach((v) => { if (v.yt) c[k(v)] = (c[k(v)] || 0) + 1; });
     const falta = VIDEOGUIDES.filter((v) => !v.yt || c[k(v)] > 1), hay = VIDEOGUIDES.filter((v) => !falta.includes(v));
     const jefes = hay.filter((v) => !v.grupo), otros = hay.filter((v) => v.grupo); const G = [...new Set(otros.map((v) => v.grupo))];
     el.innerHTML = `<div class="card" style="margin-bottom:18px"><h3>Ciudadela de la Corona de Hielo</h3><p class="small">Toca un jefe y el video empieza justo en ese combate. Grabados en UltimoWoW por <a href="https://www.youtube.com/@FrutasyVegetalesWow" target="_blank" rel="noopener">FrutasyVegetalesWow</a>.</p></div>
