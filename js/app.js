@@ -70,6 +70,7 @@
     // Roster
     $('rosterSub').textContent = L.length ? `${L.length} personajes de ${r.gremio || 'Eternal Reapers'} en ${r.reino || 'Bennu'}, exportados con el addon WG Roster el ${fdate(r.ts)}. Filtra por clase, rango o nombre.` : 'Todavía no hay roster cargado.';
     R.render($('rosterBox'), L, { ts: r.ts, per: 48 });
+    pintarConectados();
     const desc = {}; lines(s.rangos).forEach(([k, v]) => { desc[norm(k)] = v; });
     const rk = []; L.forEach((x) => { let e = rk.find((y) => y.ri === x.ri); if (!e) rk.push(e = { ri: x.ri, r: x.r, n: 0 }); e.n++; }); rk.sort((a, b) => a.ri - b.ri);
     $('ranks').innerHTML = rk.map((x) => `<div class="rank"><div><b>${esc(x.r)}</b><span>${x.n}</span></div>${desc[norm(x.r)] ? `<p>${esc(desc[norm(x.r)])}</p>` : ''}</div>`).join('');
@@ -88,6 +89,16 @@
     $('codex').innerHTML = md(s.codigo) || '<p>El código de la hermandad aún no está escrito.</p>';
     $('panelBtn').classList.toggle('hide', !isAdmin());
   }
+
+  // Conectados ahora: los manda WG Sync desde el juego cada dos minutos
+  function pintarConectados() {
+    const r = S.roster || {}, L = (Array.isArray(r.lista) ? r.lista : []).filter((x) => x.o); const el = $('onlineBox'); if (!el) return;
+    if (!r.ts || !L.length) { el.innerHTML = ''; return; }
+    const min = Math.floor((Date.now() - r.ts) / 60000), vivo = min < 12; const hace = min < 1 ? 'hace un momento' : min < 60 ? `hace ${min} min` : min < 1440 ? `hace ${Math.floor(min / 60)} h` : `el ${fdate(r.ts)}`;
+    const Z = {}; L.forEach((x) => { const z = x.z || 'Ubicación sin datos'; (Z[z] = Z[z] || []).push(x); });
+    el.innerHTML = `<div class="online ${vivo ? 'vivo' : ''}"><h3 class="sub">${vivo ? `Conectados ahora: ${L.length}` : `Última lectura: ${L.length} conectados`}</h3><p>Actualizado ${esc(hace)}${vivo ? '.' : '. Se actualiza cuando un oficial está en el juego.'}</p><div class="zonas">${Object.entries(Z).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([z, P]) => `<div class="zona"><h4>${esc(z)} <span>${P.length}</span></h4>${P.sort((a, b) => a.ri - b.ri || a.n.localeCompare(b.n)).map((x) => { const c = R.claseOf(x); return `<span class="cn" style="--cc:${c.col}" title="${esc(c.n)} · ${esc(x.r)}">${R.classIcon(c, true)}<b>${esc(x.n)}</b><small>${+x.l || ''}</small></span>`; }).join('')}</div>`).join('')}</div></div>`;
+  }
+  setInterval(pintarConectados, 60000);
 
   /* ---------- Modales ---------- */
   let lastFocus = null;
