@@ -1054,8 +1054,11 @@ const DB = {
   applySharedState(state,updatedAt,paint=false){
     if(!state||typeof state!=='object'||state.v!==7) return;
     const currentUser=S.user;
+    const revAntes=(S.c&&S.c.rev)||0;
     S={...S,...state,user:currentUser};
     this.lastUpdatedAt=updatedAt||this.lastUpdatedAt;
+    // Contenido nuevo del servidor: se aplica también en memoria para no volver a guardar el anterior
+    if(this.booted&&S.c&&(S.c.rev||0)!==revAntes) applyContent(S.c);
     this.remoteStateEmpty=false;
     this.saveLocal(S);
     if(paint&&this.booted){ try{renderAll();}catch(e){console.warn('No se pudo volver a dibujar el estado remoto',e);} }
