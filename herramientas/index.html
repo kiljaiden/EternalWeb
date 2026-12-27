@@ -2096,7 +2096,7 @@ const SCHEMA={
   addons:{n:'Addon',f:[['t','Nombre'],['v','Versión'],['cat','Categoría','select',()=>ADDON_CATS.slice(1)],['d','Descripción','textarea'],['url','Enlace de descarga (zip, GitHub, Drive, Mega…)','url'],['own','Addon oficial de la comunidad','check'],['dl','Descargas','number']]},
   clients:{n:'Cliente',f:[['t','Nombre'],['x','Descripción'],['url','Enlace de descarga','url'],['logo','Logo','image'],['main','Marcar como recomendado','check']]},
   games:{n:'Juego',f:[['t','Juego'],['x','Descripción'],['e','Emoji'],['c','Color','color']]},
-  videoguides:{n:'Videoguía',f:[['t','Jefe / título'],['yt','Video de YouTube (pega el enlace)','youtube'],['dur','Duración'],['img','Miniatura (opcional; si no, usa la de YouTube)','image']]},
+  videoguides:{n:'Videoguía',f:[['t','Jefe / título'],['yt','Video de YouTube (pega el enlace)','youtube'],['ini','Empieza en el segundo (opcional)'],['a','Autor o descripción corta'],['dur','Duración'],['img','Miniatura (opcional; si no, usa la de YouTube)','image']]},
   devVideos:{n:'Video',f:[['t','Título'],['a','Autor / canal'],['yt','Video de YouTube (pega el enlace)','youtube'],['d','Duración'],['img','Miniatura (opcional)','image']]},
   events:{n:'Evento',f:[['t','Título'],['tag','Etiqueta'],['date','Fecha','date'],['d','Descripción','textarea'],['img','Imagen','image'],['yt','Video promocional (opcional)','youtube']]},
   socials:{n:'Red social',f:[['n','Nombre'],['url','Enlace','url'],['d','Descripción'],['icon','Icono','select',ICON_OPTS],['c','Color','color']]},
@@ -2181,14 +2181,14 @@ function editHero(key){ const def=HERO_DEF[key]||{}; const cur={...def,...(HEROE
 /* ============ YouTube / video ============ */
 function ytId(s){ s=String(s||'').trim(); if(!s) return ''; const m=s.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/|\/v\/)([\w-]{11})/); if(m) return m[1]; return /^[\w-]{11}$/.test(s)?s:''; }
 const IN_PREVIEW = (()=>{ try{ return location.protocol==='file:' || window.self!==window.top; }catch(e){ return true; } })();
-function ytPlayer(id,{title='',thumb='',auto=false}={}){
+function ytPlayer(id,{title='',thumb='',auto=false,ini=0}={}){
   if(!id) return '';
   const th=thumb||`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-  return `<div class="yt-wrap"><div class="yt" data-ytp="${id}" data-auto="${auto?1:0}" style="background-image:url('${th}')"><div class="yt-bg"></div><button class="yt-play" aria-label="Reproducir">${ic('play','fill')}</button>${title?`<span class="yt-t">${esc(title)}</span>`:''}</div>
-  <div class="yt-foot"><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${ic('yt')} Abrir en YouTube</a>${IN_PREVIEW?`<span class="yt-hint">Si el reproductor sale gris o con "Error 153": YouTube no permite reproducir dentro de esta vista previa ni desde un archivo abierto en tu PC. En tu hosting (http/https) se reproduce normal.</span>`:''}</div></div>`;
+  return `<div class="yt-wrap"><div class="yt" data-ytp="${id}" data-ini="${+ini||0}" data-auto="${auto?1:0}" style="background-image:url('${th}')"><div class="yt-bg"></div><button class="yt-play" aria-label="Reproducir">${ic('play','fill')}</button>${title?`<span class="yt-t">${esc(title)}</span>`:''}</div>
+  <div class="yt-foot"><a href="https://www.youtube.com/watch?v=${id}${+ini?`&t=${+ini}s`:''}" target="_blank" rel="noopener">${ic('yt')} Abrir en YouTube</a>${IN_PREVIEW?`<span class="yt-hint">Si el reproductor sale gris o con "Error 153": YouTube no permite reproducir dentro de esta vista previa ni desde un archivo abierto en tu PC. En tu hosting (http/https) se reproduce normal.</span>`:''}</div></div>`;
 }
 function activateYT(el){ if(el.classList.contains('on')) return; const id=el.dataset.ytp; el.classList.add('on');
-  el.insertAdjacentHTML('beforeend',`<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="YouTube" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`); }
+  el.insertAdjacentHTML('beforeend',`<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1${+el.dataset.ini?`&start=${+el.dataset.ini}`:''}" title="YouTube" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`); }
 function mediaEmbed(url,title=''){ const id=ytId(url); if(id) return ytPlayer(id,{title}); if(/\.(mp4|webm|ogg)(\?|$)/i.test(url)) return `<div class="yt on"><video src="${esc(url)}" controls playsinline></video></div>`; return url?`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a>`:''; }
 document.addEventListener('click',e=>{ const y=e.target.closest('[data-ytp]'); if(y) activateYT(y); });
 function hydrateYT(root){ $$('[data-ytp][data-auto="1"]',root).forEach(activateYT); }
@@ -2603,7 +2603,7 @@ VIEWS.clients = el => {
 };
 function videoCard(v,i,key){ const th=v.img||(v.yt?`https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg`:''); return `<div class="vcard fade-in" style="animation-delay:${i*.04}s" data-vid="${v._id}">${key?tools(key,v._id):''}<div class="vthumb" style="background-image:url('${th}'),linear-gradient(135deg,#1b2a44,#0b0d12)">${v.n?`<span class="n">${v.n}</span>`:''}<div class="pb">${ic('play','fill')}</div>${(v.d||v.dur)?`<span class="dur">${esc(v.d||v.dur)}</span>`:''}</div><div class="vinfo"><b>${esc(v.t)}</b><small>${esc(v.a||'Aniversario UltimoWoW')}${!v.yt?' · <span style="color:var(--gold)">sin video</span>':''}</small></div></div>`; }
 function bindVideos(el,list){ el.addEventListener('click',e=>{ const c=e.target.closest('[data-vid]'); if(!c) return; const v=list.find(x=>x._id===c.dataset.vid); if(!v) return; if(!v.yt) return toast(isOfficer()?'Agrega el enlace de YouTube con ⚙':'Video próximamente');
-  openModal(`<div class="modal-h"><h3>${v.n?v.n+'. ':''}${esc(v.t)}</h3></div><div class="modal-b">${ytPlayer(v.yt,{title:'',auto:true})}</div>`,{wide:true}); hydrateYT($('#modal')); }); }
+  openModal(`<div class="modal-h"><h3>${v.n?v.n+'. ':''}${esc(v.t)}</h3></div><div class="modal-b">${ytPlayer(v.yt,{title:'',auto:true,ini:v.ini})}</div>`,{wide:true}); hydrateYT($('#modal')); }); }
 VIEWS.devVideos = el => { setHead(addBtn('devVideos','Nuevo video'));
   el.innerHTML = `<div class="grid g3">${DEV_VIDEOS.map((v,i)=>videoCard(v,i,'devVideos')).join('')}${addTile('devVideos','Agregar video')}</div><p class="muted small" style="margin-top:16px">Más contenido en <a href="https://www.youtube.com/@Comunidad-Wargames" target="_blank" rel="noopener">youtube.com/@Comunidad-Wargames</a></p>`; bindVideos(el,DEV_VIDEOS); };
 VIEWS.videoguides = el => { setHead(addBtn('videoguides','Nueva videoguía'));

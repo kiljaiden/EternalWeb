@@ -64,7 +64,7 @@
       ...ER_TOOL_CATS
     ] : [
       { n: 'Hermandad', ch: [{ id: 'inicio', t: 'Bienvenida', i: 'home', v: 'erHome' }, { id: 'noticias', t: 'Blog y Noticias', i: 'news', v: 'erNews' }, { id: 'reclutamiento', t: 'Reclutamiento', i: 'users', v: 'recruit', pill: 'Abierto' }, { id: 'horarios', t: 'Horarios de Raid', i: 'clock', v: 'schedule' }, { id: 'calendario', t: 'Calendario', i: 'calendar', v: 'calendar' }, { id: 'eventos', t: 'Eventos', i: 'star', v: 'events' }] },
-      { n: 'Progresión PvE', ch: [{ id: 'roster', t: 'Roster', i: 'users', v: 'erRoster' }, { id: 'videoguias', t: 'Videoguías ICC', i: 'video', v: 'videoguides' }, { id: 'bis', t: 'Items BIS', i: 'gem', v: 'bis' }, { id: 'guias', t: 'Guías y WA', i: 'scroll', v: 'guides' }] },
+      { n: 'Progresión PvE', ch: [{ id: 'roster', t: 'Roster', i: 'users', v: 'erRoster' }, { id: 'videoguias', t: 'Videoguías', i: 'video', v: 'videoguides' }, { id: 'bis', t: 'Items BIS', i: 'gem', v: 'bis' }, { id: 'guias', t: 'Guías y WA', i: 'scroll', v: 'guides' }] },
       { n: 'Herramientas', ch: [{ id: 'herramientas', t: 'Herramientas de la hermandad', i: 'coins', v: 'erTools' }, { id: 'normativa', t: 'Normativa', i: 'shield', v: 'rules' }, { id: 'redes', t: 'Redes Sociales', i: 'share', v: 'socials' }] },
       { n: 'Gestión', ch: [{ id: 'perfil', t: 'Mi Perfil', i: 'user', v: 'profile' }, { id: 'oficiales', t: 'Panel de Oficiales', i: 'cog', v: 'officers', officer: true }] },
       { n: 'Herramientas de oficiales', ch: ER_TOOL_CATS.flatMap((c) => c.ch).filter((h) => !['perfil', 'oficiales', 'normativa', 'rules'].includes(h.id)).map((h) => Object.assign({}, h, { officer: true })) }
@@ -276,12 +276,13 @@
   /* Videoguías: si varios jefes comparten el mismo enlace, ese video no es la guía de cada uno */
   const _vg = VIEWS.videoguides;
   VIEWS.videoguides = (el, ch, p) => {
-    const c = {}; VIDEOGUIDES.forEach((v) => { if (v.yt) c[v.yt] = (c[v.yt] || 0) + 1; });
-    const falta = VIDEOGUIDES.filter((v) => !v.yt || c[v.yt] > 1);
-    if (!falta.length || canEdit()) return _vg(el, ch, p);
-    const hay = VIDEOGUIDES.filter((v) => !falta.includes(v));
-    el.innerHTML = `<div class="card" style="margin-bottom:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h3>Ciudadela de la Corona de Hielo</h3><p class="small">${hay.length ? `${hay.length} guías publicadas. ` : ''}Las guías pendientes se publicarán en nuestro canal.</p></div><a class="btn btn-red btn-sm" href="https://www.youtube.com/@Comunidad-Wargames" target="_blank" rel="noopener">${ic('yt')} Canal</a></div>
-      ${hay.length ? `<div class="grid g3">${hay.map((v, i) => videoCard(v, i)).join('')}</div>` : ''}<div class="sec-title">En preparación</div><div class="chips">${falta.map((v) => `<span class="chip" style="cursor:default">${esc(v.t)}</span>`).join('')}</div>`;
+    if (canEdit()) return _vg(el, ch, p);
+    const k = (v) => v.yt + '@' + (+v.ini || 0); const c = {}; VIDEOGUIDES.forEach((v) => { if (v.yt) c[k(v)] = (c[k(v)] || 0) + 1; });
+    const falta = VIDEOGUIDES.filter((v) => !v.yt || c[k(v)] > 1), hay = VIDEOGUIDES.filter((v) => !falta.includes(v));
+    const jefes = hay.filter((v) => !v.grupo), otros = hay.filter((v) => v.grupo); const G = [...new Set(otros.map((v) => v.grupo))];
+    el.innerHTML = `<div class="card" style="margin-bottom:18px"><h3>Ciudadela de la Corona de Hielo</h3><p class="small">Toca un jefe y el video empieza justo en ese combate. Grabados en UltimoWoW por <a href="https://www.youtube.com/@FrutasyVegetalesWow" target="_blank" rel="noopener">FrutasyVegetalesWow</a>.</p></div>
+      ${jefes.length ? `<div class="grid g3">${jefes.map((v, i) => videoCard(v, i)).join('')}</div>` : ''}${falta.length ? `<p class="muted small" style="margin:14px 0">Sin video todavía: ${falta.map((v) => esc(v.t)).join(', ')}.</p>` : ''}
+      ${G.map((g) => `<div class="sec-title">${esc(g)}</div><div class="grid g3">${otros.filter((v) => v.grupo === g).map((v, i) => videoCard(v, i)).join('')}</div>`).join('')}`;
     bindVideos(el, hay);
   };
 
