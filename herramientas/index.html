@@ -1068,7 +1068,12 @@ const DB = {
     this.channel=this.client.channel('wargames-app-state')
       .on('postgres_changes',{event:'UPDATE',schema:'public',table:'app_state',filter:'id=eq.global'},payload=>{
         const row=payload?.new;
-        if(row?.state) this.applySharedState(row.state,row.updated_at,true);
+        if(!row?.state) return;
+        const t=x=>Date.parse(x||'')||0;
+        if(t(row.updated_at)<=t(this.lastUpdatedAt)) return; // aviso atrasado o repetido
+        if(this.guardando&&row.updated_by===this.authUser?.id) return; // eco de lo que estoy guardando
+        this.cambiosFuera=(this.cambiosFuera||0)+1;
+        this.applySharedState(row.state,row.updated_at,true);
       })
       .subscribe(status=>{ if(status==='CHANNEL_ERROR'||status==='TIMED_OUT') console.warn('[WarGames/Supabase] Realtime no disponible; la lectura/escritura manual sigue funcionando.'); });
   },
@@ -1087,14 +1092,19 @@ const DB = {
     this.remoteTimer=setTimeout(()=>{
       this.remoteTimer=null;
       const snapshot=JSON.parse(JSON.stringify(S));
+      const vistos=this.cambiosFuera||0;
       delete snapshot.user; // cada sesión mantiene su propio perfil; nunca se comparte el usuario activo
-      this.remoteQueue=this.remoteQueue.then(()=>this.pushRemoteSnapshot(snapshot)).catch(e=>{
+      this.remoteQueue=this.remoteQueue.then(()=>this.pushRemoteSnapshot(snapshot,vistos)).catch(e=>{
         console.error('[WarGames/Supabase] No se guardó app_state',e);
         if(!this.remoteErrorShown){ this.remoteErrorShown=true; this.setError(e,true); }
       });
     },450);
   },
-  async pushRemoteSnapshot(snapshot){
+  async pushRemoteSnapshot(snapshot,vistos){
+    this.guardando=true;
+    try{ return await this.subirEstado(snapshot,vistos); } finally{ this.guardando=false; }
+  },
+  async subirEstado(snapshot,vistos){
     if(!this.client||!this.remoteReady||!this.authUser||!this.profile||!['Oficial','Administrador'].includes(this.profile.rank)) return;
     const values={state:snapshot,updated_by:this.authUser.id};
     let request;
@@ -1103,9 +1113,12 @@ const DB = {
     }else{
       request=this.client.from('app_state').insert({id:'global',...values});
     }
-    const {data,error}=await request.select('updated_at').maybeSingle();
+    // Si llegó un cambio de fuera después de preparar esta copia, no se guarda encima
+    const pisaria=vistos!==undefined&&vistos!==(this.cambiosFuera||0);
+    const {data,error}=pisaria?{data:null,error:null}:await request.select('updated_at').maybeSingle();
     if(error) throw error;
     if(!data){
+      this.cambiosFuera=(this.cambiosFuera||0)+1;
       await this.loadRemoteState(true);
       if(!this.conflictWarned){ this.conflictWarned=true; toast('⚠️ Otro oficial actualizó el estado al mismo tiempo. Se cargó la versión más reciente; vuelve a aplicar tu cambio.'); }
       return;
